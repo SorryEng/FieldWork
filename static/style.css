@@ -1,7 +1,7 @@
 *{box-sizing:border-box}
 :root{color-scheme:dark;--fur:#ffdfaf;--ribbon:#ff827b;--peach:#ffcfad;--line:#ffffff30}
 body{margin:0;min-height:100svh;display:flex;flex-direction:column;color:#fff8ee;font:16px "Segoe UI",sans-serif;background:#211932;position:relative}
-body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(#18152c77,transparent 22%,transparent 75%,#120e2880),url(/sunset.png) center center/cover}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(#18152c77,transparent 22%,transparent 75%,#120e2880),var(--room-art,url(/sunset.png)) center center/cover}
 header,footer,.brand,.row,.buttons,.music,.stats{display:flex;align-items:center;gap:12px}
 header,footer,.row{justify-content:space-between}
 header,footer{padding:24px 5vw}
@@ -17,7 +17,7 @@ p{margin-top:5px;line-height:1.5}
 #friend svg{width:100%}
 .dial{text-align:center;padding:35px 0 27px}
 h1{color:var(--peach);font-size:14px;letter-spacing:4px;text-transform:uppercase}
-strong{display:block;font-size:clamp(72px,8vw,112px);font-weight:600;line-height:1.17;letter-spacing:-.055em;font-variant-numeric:tabular-nums}
+#time{display:block;font-size:clamp(72px,8vw,112px);font-weight:600;line-height:1.17;letter-spacing:-.055em;font-variant-numeric:tabular-nums}
 .line{height:5px;border-radius:5px;background:linear-gradient(90deg,var(--peach) var(--progress,0%),#ffffff36 0);margin:18px auto 14px;width:86%}
 button,a,select{cursor:pointer;font:600 15px "Segoe UI",sans-serif;text-decoration:none;color:inherit;padding:12px 20px;border-radius:36px}
 button,select{border:0;background:#ffffff1c}
@@ -31,7 +31,7 @@ button:not(:disabled):hover,a:hover,select:hover{filter:brightness(1.13)}
 .stats{margin-top:28px;padding-top:18px;border-top:1px solid var(--line);text-align:center}
 .stats div{flex:1}
 .stats div+div{border-left:1px solid var(--line)}
-b{display:block;font-size:23px;margin-top:4px}
+.stats b{display:block;font-size:23px;margin-top:4px}
 .music{padding:7px 17px 7px 7px;border-radius:50px;gap:6px}
 #play{width:38px;height:38px;padding:0}
 #song{background:transparent;padding:6px}
@@ -48,7 +48,7 @@ form{gap:20px}
  main{padding:10px 4vw;justify-content:center}
  .panel{padding:20px}
  .dial{padding:25px 0}
- strong{font-size:clamp(68px,20vw,94px)}
+ #time{font-size:clamp(68px,20vw,94px)}
  p{font-size:13px}
  #friend{width:48px}
  a,footer>button{font-size:13px;padding:11px 12px}
@@ -57,3 +57,68 @@ form{gap:20px}
  .stats{margin-top:20px}
 }
 @media(max-width:490px){main{padding-top:18vh}footer>button{display:none}}
+
+[hidden]{display:none!important}
+header,footer{padding-block:16px}
+main{padding-block:6px}
+#menu,#settings,#full,[data-close]{width:40px;height:40px;display:grid;place-items:center;padding:0;font-size:21px}
+#menu{margin-right:8px;background:#211a36c9;border:1px solid var(--line)}
+.panel{padding:22px 30px}
+.tabs,.secondary{display:flex;align-items:center;gap:5px;justify-content:center}
+.tabs{margin-top:16px;padding-top:15px;border-top:1px solid var(--line)}
+.tabs button{padding:10px 12px;font-size:.9rem;background:transparent}
+.tabs button[aria-pressed=true]{color:var(--peach);background:#ffd7b320}
+.tabs button:first-child,.tabs button:nth-child(2){flex:1}
+.tabs button:hover,.secondary button:hover,nav button:hover:not(:disabled){background:#ffffff24}
+.dial{padding:22px 0}
+strong.wide{font-size:clamp(48px,6vw,78px)}
+.secondary{margin-top:8px}
+.secondary button{padding:9px 14px;background:transparent;font-size:14px}
+.stats{margin-top:14px;padding-top:15px}
+#links{color:var(--peach);overflow-wrap:anywhere;text-align:center;font-size:14px}
+#links:not(:empty){padding-top:10px}
+#drawer{margin:0;height:100dvh;max-height:100dvh;border-radius:0 24px 24px 0;padding:26px;width:min(310px,88vw)}
+nav{display:grid;gap:7px;margin:24px 0}
+nav button{text-align:left;border-radius:13px;background:transparent;padding:15px}
+nav button[aria-current]{background:var(--peach);color:#291f39}
+nav small{display:block;font-size:12px}
+dialog{background:#221c35f5;max-height:94dvh;border:1px solid var(--line)}
+#prefs,#list{width:min(460px,94vw)}
+dialog .row{margin-bottom:15px}
+#prefs form,#list form{gap:14px}
+dialog label{gap:6px;min-width:0;font-size:14px}
+dialog input,dialog select{width:100%;min-width:0;accent-color:var(--peach)}
+dialog input:not([type=checkbox],[type=range]){font:inherit;background:#ffffff10;border:1px solid var(--line);border-radius:12px;padding:11px;color:#fff}
+.check{display:flex;align-items:center}
+.check input{width:18px;height:18px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#prefs .row:last-of-type{margin:0;flex-wrap:wrap}
+#prefs button[type=button]{background:#ffffff1f;color:white}
+#player .music{padding:0;border:0;box-shadow:none;background:none}
+#player #song{width:auto}
+#entries p{margin-block:12px}
+article{padding:14px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+article h3{margin:0}
+article button{padding:9px 15px;margin:2px 8px 0 0}
+.chart{display:grid;grid-template-columns:52px 1fr 92px;align-items:center;gap:12px;margin:12px 0;font-size:14px}
+progress{width:100%;min-width:0;accent-color:var(--peach)}
+#toast:not(:empty),#exit{position:fixed;top:18px;right:5vw;padding:14px 18px;background:#201934;color:var(--peach);border:1px solid var(--line);border-radius:20px;max-width:90vw}
+#toast:not(:empty){top:auto;bottom:90px;pointer-events:none}
+.immersive header,.immersive footer,.immersive .tabs,.immersive .stats,.immersive .panel>.row{display:none}
+.immersive main{justify-content:center;padding-top:72px}
+@media(max-width:540px){
+ .panel{padding:18px 14px}
+ .brand{font-size:18px;gap:4px}
+ .brand svg{display:none}
+ #menu{margin:0 4px 0 0}
+ #switch{font-size:12px;padding:11px}
+ .tabs button{font-size:13px;padding:10px 5px}
+ .secondary button{padding:9px 8px;font-size:13px}
+ #settings,#full{width:33px}
+ main{padding-top:6vh}
+ dialog{padding:18px}
+ strong.wide{font-size:15vw}
+ #player #volume{width:60px}
+}
+nav button{display:flex;align-items:center;gap:12px}
+nav small{margin-left:auto}

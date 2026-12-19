@@ -6,13 +6,31 @@
   <title>Fieldwork</title>
   <link rel="icon" href="/icon.svg">
   <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/interface.css">
+  <link rel="stylesheet" href="/planner.css">
   <script src="/client.js" defer></script>
+  <script src="/tools.js" defer></script>
   <script src="/room.js" defer></script>
+  <script src="/calendar.js" defer></script>
+  <script src="/planner.js" defer></script>
+  <link rel="stylesheet" href="/hub.css">
+  <script src="/hub.js" defer></script>
+  <link rel="stylesheet" href="/focus.css">
+  <script src="/focus.js" defer></script>
+  <link rel="stylesheet" href="/settings.css">
+  <script src="/settings.js" defer></script>
+  <link rel="stylesheet" href="/library.css">
+  <script src="/library.js" defer></script>
 </head>
 <body>
+  <video id="wallpaper" hidden muted loop playsinline></video>
   <header>
-    <div class="brand"><svg viewBox="0 0 40 40" width="35" aria-hidden="true"><path fill="#ffd5b0" d="M25 3a17 17 0 1 0 12 23A17 17 0 0 1 25 3M31 4l2 6 6 2-6 2-2 6-2-6-6-2 6-2Z"/></svg>Fieldwork</div>
+    <div class="brand"><button id="menu" aria-label="Open sidebar" aria-expanded="false" aria-controls="drawer">☰</button><svg viewBox="0 0 40 40" width="35" aria-hidden="true"><path fill="#ffd5b0" d="M25 3a17 17 0 1 0 12 23A17 17 0 0 1 25 3M31 4l2 6 6 2-6 2-2 6-2-6-6-2 6-2Z"/></svg>Fieldwork</div>
+    <div class="topActions">
     <a id="switch" href="/?practice">Try practice mode</a>
+    <button id="full" aria-label="Full screen" title="Full screen">⛶</button>
+    <button id="settings" aria-label="Timer settings" title="Timer settings">⚙</button>
+    </div>
   </header>
   <main>
     <section class="panel" aria-label="Study timer">
@@ -29,31 +47,298 @@
           </svg>
         </button>
       </div>
+      <div id="phasePicker" aria-label="Choose interval">
+        <button>Focus</button><button>Short break</button><button>Long break</button>
+      </div>
+      <div id="pinBar">
+        <button id="pickTag">Other</button><button id="pickTask">＋ Add task</button><button id="pickHabit">＋ Add habit</button>
+        <div id="pickMenu" hidden></div>
+      </div>
       <div class="dial">
-        <h1 id="phase" aria-live="polite">Focus</h1>
+        <button id="editTime" aria-label="Customize timer" aria-haspopup="dialog" aria-controls="prefs" title="Customize timer"></button>
         <strong id="time">--:--</strong>
-        <div class="line"></div>
-        <span id="round">Connecting…</span>
+        <div class="cycleLabel"><h1 id="phase" aria-live="polite">Focus</h1><span id="round"></span></div>
       </div>
-      <div class="buttons">
+      <div class="transport">
+        <button id="restart" title="Restart interval">Restart</button>
         <button id="toggle" disabled>Start</button>
-        <button id="reset" disabled>Reset cycle</button>
+        <button id="skip" title="Skip session">Skip</button>
       </div>
+      <div class="secondary">
+        <button id="reset" title="Reset cycle">Reset all</button>
+        <button id="finish" hidden>Finish</button>
+      </div>
+      <div id="links" hidden></div>
       <div id="error" role="alert"></div>
-      <div class="stats">
-        <div><small>Today’s focus</small><b id="total">—</b></div>
-        <div><small>Sessions</small><b id="count">—</b></div>
-      </div>
+      <button id="quickStats" class="stats" aria-label="Open statistics">
+        <span><small>Today’s focus</small><b id="total">—</b></span>
+        <span><small>Sessions</small><b id="count">—</b></span>
+      </button>
     </section>
   </main>
   <footer>
-    <div class="music">
-      <button id="play" aria-label="Play music">▶</button>
-      <select id="song" aria-label="Music track"><option>Sunset notes</option><option>Moonlit keys</option></select>
-      <input id="volume" type="range" min="0" max="100" value="30" aria-label="Volume">
-    </div>
     <button id="customize">My companion</button>
   </footer>
+  <button id="exit" hidden>Exit full screen</button>
+  <output id="toast" role="status"></output>
+  <dialog id="confirmPanel" aria-labelledby="question" aria-describedby="consequence">
+    <form method="dialog">
+      <h2 id="question"></h2>
+      <p id="consequence"></p>
+      <div class="buttons">
+        <button value="cancel" autofocus>Cancel</button>
+        <button value="confirm" id="proceed"></button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="drawer" aria-label="Navigation">
+    <div class="row"><h2>Fieldwork</h2><button data-close aria-label="Close sidebar">×</button></div>
+    <nav>
+      <button data-page="timer" aria-current="page"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2h6M12 8v5l3 2M18 6l2-2M21 13a9 9 0 1 1-18 0 9 9 0 1 1 18 0"/></svg>Timer</button>
+      <button data-page="task"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l2 2 4-5m3 3h9M3 16l2 2 4-5m3 3h9"/></svg>Tasks</button>
+      <button data-page="habit"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V11Q3 12 3 3Q12 3 12 11M12 16Q21 16 21 7Q12 7 12 16"/></svg>Habits</button>
+      <button data-page="stats"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20v-6m8 6V4m8 16V9"/></svg>Statistics</button>
+      <button disabled>Study Room <small>Coming soon</small></button>
+      <button data-page="theme"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 16l6-6 5 5 3-3 4 4"/></svg>Theme</button>
+      <button data-page="music"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17V5l11-2v12M9 17a3 3 0 1 1-6 0 3 3 0 1 1 6 0M20 15a3 3 0 1 1-6 0 3 3 0 1 1 6 0"/></svg>Music</button>
+      <button data-page="dashboard"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="7" r="4"/><path d="M4 21a8 7 0 0 1 16 0Z"/></svg>My profile</button>
+      <button data-page="prefs"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h5m4 0h9M3 17h11m4 0h3M12 6a2 2 0 1 1-4 0 2 2 0 1 1 4 0M18 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0"/></svg>Settings</button>
+    </nav>
+    <p>Study sessions stay on this computer.</p>
+  </dialog>
+  <dialog id="calendar" aria-labelledby="statsTitle">
+    <div class="row"><h2 id="statsTitle">Statistics</h2><button data-close aria-label="Close statistics">×</button></div>
+    <div class="periods" role="group" aria-label="Reporting period">
+      <button data-range="1">Today</button>
+      <button data-range="7">7 days</button>
+      <button data-range="month">Month</button>
+      <button data-range="30">30 days</button>
+    </div>
+    <div class="headline">
+      <div aria-live="polite"><b id="periodTime">—</b><span id="periodLabel"></span></div>
+      <div id="months" hidden>
+        <button id="earlier" aria-label="Previous month">‹</button>
+        <span id="monthName"></span>
+        <button id="later" aria-label="Next month">›</button>
+      </div>
+    </div>
+    <div id="weekdays" aria-hidden="true"></div>
+    <div id="dates" role="group" aria-label="Daily focus calendar"></div>
+    <output id="detail" aria-live="polite">Loading study history…</output>
+    <div class="streaks">
+      <div>Current streak<b id="streak">—</b></div>
+      <div>Best streak<b id="best">—</b></div>
+      <div>Sessions in range<b id="rangeCount">—</b></div>
+    </div>
+  </dialog>
+  <dialog id="prefs" aria-labelledby="prefTitle">
+    <div class="prefHeader">
+      <button data-close aria-label="Close timer settings">×</button>
+      <h2 id="prefTitle">Timer settings</h2>
+      <button form="config" id="saveTimer">Save</button>
+    </div>
+    <form id="config">
+      <output id="prefError" role="alert"></output>
+      <section>
+        <h3>Mode</h3>
+        <p id="modeHint"></p>
+        <div class="tabs"><div class="method">
+          <button id="pomodoro" type="button">Timer</button>
+          <button id="watch" type="button">Stopwatch</button>
+        </div></div>
+      </section>
+      <section>
+        <div class="presetHeading"><h3>Presets</h3><div id="extraPreset"></div></div>
+        <p id="hint"></p>
+        <div id="presetCards" class="timerCards"></div>
+      </section>
+      <section id="durationPanel" hidden>
+        <h3>Durations</h3>
+        <p>Drag a slider or type a value to set each interval.</p>
+        <div class="optionGroup" id="durationRows"></div>
+      </section>
+      <section>
+        <h3>Auto-start</h3>
+        <p>Choose which intervals begin automatically.</p>
+        <div class="optionGroup">
+          <label><span>Breaks<small>Start after a focus session ends</small></span><input id="autoBreak" type="checkbox"></label>
+          <label><span>Work sessions<small>Start after a short break while this tab is active</small></span><input id="autoFocus" type="checkbox"></label>
+        </div>
+      </section>
+      <section>
+        <h3>Timer face</h3>
+        <p>Choose how the time appears.</p>
+        <div id="faceCards" class="timerCards"></div>
+      </section>
+      <section>
+        <h3>Display</h3>
+        <p>Click the time to reopen these settings.</p>
+        <div class="optionGroup">
+          <label><span>Full screen<small>Enter distraction-free view for this visit</small></span><input id="screenMode" type="checkbox"></label>
+          <label><span>Hide top buttons<small>Hide interval, tag, task and habit controls</small></span><input id="hideTop" type="checkbox"></label>
+          <label><span>Hide navigation<small>Collapse the sidebar on the focus screen</small></span><input id="hideNav" type="checkbox"></label>
+        </div>
+      </section>
+      <section>
+        <h3>Alerts</h3>
+        <p>Choose how Fieldwork signals the end of an interval.</p>
+        <div class="optionGroup">
+          <label><span>Notifications<small id="sessionPermission">Browser alerts while Fieldwork is open</small></span><input id="sessionAlerts" type="checkbox"></label>
+          <label><span>Play sounds<small>Interval and stopwatch goal chimes</small></span><input id="sound" type="checkbox"></label>
+          <div id="volumes"></div>
+        </div>
+      </section>
+      <button type="button" id="timerDefaults">↺　Reset to defaults</button>
+    </form>
+  </dialog>
+  <dialog id="list" aria-label="Study planner">
+    <aside class="side">
+      <div class="row"><h2>Fieldwork</h2><button id="fold" aria-label="Collapse sidebar">◫</button></div>
+      <button id="backFocus">Focus <span id="miniClock"></span></button>
+      <button id="taskPage">Tasks</button><button id="habitPage">Habits</button>
+      <button id="statsPage">Statistics</button>
+      <div id="filters"></div>
+      <div class="utilities">
+        <button id="themePage">Theme</button>
+        <button id="soundsPage">Music</button>
+        <button id="configPage">Settings</button>
+        <button id="profilePage">My profile</button>
+      </div>
+    </aside>
+    <div class="plannerBody">
+      <section class="board">
+        <div class="row"><button id="unfold" aria-label="Expand sidebar" hidden>☰</button>
+          <h2 id="listTitle"></h2><span id="score"></span>
+          <button id="newItem" class="accent">+ New</button>
+          <button id="guide" aria-label="About this view">ⓘ</button>
+          <button data-close aria-label="Close planner">×</button>
+        </div>
+        <p id="instructions" hidden></p>
+        <div id="dayStrip"></div>
+        <div id="entries"></div>
+        <output id="listError" role="alert"></output>
+      </section>
+      <section id="inspector" aria-label="Details"></section>
+    </div>
+  </dialog>
+  <dialog id="editor" aria-labelledby="editorTitle">
+    <form id="create">
+      <div class="row"><h2 id="editorTitle"></h2><button type="button" data-close aria-label="Close editor">×</button></div>
+      <label><span>Name <small id="counter"></small></span><input id="title" required autocomplete="off"></label>
+      <div id="taskFields">
+        <label>List<select id="bucket"><option value="todo">To Do</option><option value="inbox">Inbox</option></select></label>
+        <label>Notes<textarea id="notes" maxlength="500" rows="3"></textarea></label>
+      </div>
+      <div id="habitFields">
+        <fieldset><legend>Icon</legend><div id="icons"></div></fieldset>
+        <fieldset><legend>Type</legend>
+          <div class="segments" id="types"><button type="button" data-key="check">✓ Check-off</button><button type="button" data-key="focus">◷ Focus time</button></div>
+          <p id="typeHelp"></p>
+        </fieldset>
+      </div>
+      <label id="targetWrap"><span id="targetLabel"></span><input id="target" type="number" min="1" max="1440" required></label>
+      <div id="scheduleFields">
+        <fieldset><legend>Schedule</legend>
+          <div id="schedules" class="segments"><button type="button" data-key="daily">Daily</button><button type="button" data-key="days">Set days</button><button type="button" data-key="weekly">Per week</button></div>
+          <div id="dayChoices"></div>
+          <label id="timesWrap">Days per week<input id="times" type="number" min="1" max="7" value="3"></label>
+        </fieldset>
+        <label>Your cue<input id="cue" maxlength="160" placeholder="After my first coffee…"></label>
+        <fieldset><legend>Reminder</legend>
+          <div id="alarms" class="segments"></div>
+          <label>Specific time<input type="time" id="alarm"></label>
+          <p>Reminders work while Fieldwork is open.</p>
+        </fieldset>
+      </div>
+      <output id="editorError" role="alert"></output>
+      <div class="buttons actions"><button type="button" data-close>Cancel</button><button id="add" class="accent">Create</button></div>
+    </form>
+  </dialog>
+  <dialog id="recap" aria-labelledby="recapTitle">
+    <form id="planNext">
+      <div class="success">✓</div>
+      <h2 id="recapTitle"></h2>
+      <div id="summaryPair"><div><b id="savedTime"></b><small id="activity"></small></div><div><b id="savedStreak"></b><small>Focus streak</small></div></div>
+      <h3>When will you focus tomorrow?</h3>
+      <div class="choices">
+        <label><input type="radio" name="when" value="same">Same time<span id="same"></span></label>
+        <label><input type="radio" name="when" value="08:00">Morning<span>8:00 AM</span></label>
+        <label><input type="radio" name="when" value="20:00">Evening<span>8:00 PM</span></label>
+        <label><input type="radio" name="when" value="other">Other time<span>Choose ›</span></label>
+        <input type="time" id="customTime" aria-label="Other reminder time" hidden>
+      </div>
+      <p>Fieldwork needs to be open to remind you. Browser alerts are optional.</p>
+      <output id="recapError" role="alert"></output>
+      <button id="scheduleNext" disabled>Pick a time</button>
+      <button type="button" id="dismissRecap">Skip</button>
+    </form>
+  </dialog>
+  <dialog id="hub" aria-labelledby="hubTitle">
+    <div class="row"><h2 id="hubTitle">Settings</h2><button data-close aria-label="Close settings">×</button></div>
+    <div id="preferences"></div>
+    <output id="hubMessage" role="status"></output>
+  </dialog>
+  <dialog id="dashboard" aria-labelledby="dashTitle">
+    <section id="profileContent">
+    <div class="row"><h2 id="dashTitle">My profile</h2><button data-close aria-label="Close dashboard">×</button></div>
+    <div id="banner"></div>
+    <div id="charts"></div>
+    </section>
+  </dialog>
+  <dialog id="personal" aria-labelledby="personalTitle">
+    <div class="row"><h2 id="personalTitle">Edit profile</h2><button data-close aria-label="Close editor">×</button></div>
+    <form id="personalForm">
+      <label>Display name<input id="nickname" maxlength="30" placeholder="Student"></label>
+      <label>Username<input id="handle" maxlength="24" pattern="[a-zA-Z0-9_]{1,24}" placeholder="student"></label>
+      <label>Contact email (optional, stored on this device)<input type="email" id="contact" maxlength="120"></label>
+      <label>Avatar<select id="avatar"></select></label>
+      <label>Banner color<input type="color" id="tint"></label>
+      <label><input id="flair" type="checkbox"> Show star flair</label>
+      <button class="accent">Save profile</button>
+    </form>
+  </dialog>
+  <section id="alerts" aria-live="polite"></section>
+
+  <dialog id="themePanel" class="mediaPanel" aria-label="Theme">
+    <div class="mediaTitle"><h2>Theme</h2><button data-close aria-label="Close theme">×</button></div>
+    <div class="mediaContent">
+      <div class="mediaCard">
+        <div id="scenePreview"></div>
+        <div id="dimControl"></div>
+      </div>
+      <h3>Your backgrounds</h3>
+      <button id="uploadScene">＋　Add a photo or video</button>
+      <output id="themeStatus" role="status"></output>
+      <h3>Library</h3>
+      <div id="themeCats" class="mediaTabs"></div>
+      <div class="mediaFilter"><span id="sceneCount"></span><select id="sceneFilter" aria-label="Filter backgrounds">
+        <option>All formats</option><option>Image</option><option>Video</option><option>Landscape</option><option>Portrait</option>
+      </select></div>
+      <div id="sceneGrid"></div>
+    </div>
+  </dialog>
+  <dialog id="musicPanel" class="mediaPanel" aria-label="Music">
+    <div class="mediaTitle"><h2>Music</h2><button data-close aria-label="Close music">×</button></div>
+    <div class="mediaContent">
+      <div class="mediaCard nowPlaying">
+        <div><small id="playState">NOW PLAYING</small><h2 id="trackName"></h2><p id="trackInfo"></p></div>
+        <button id="play" aria-label="Play music">▶</button>
+        <select id="song" hidden aria-label="Music track"><option>Sunset notes</option><option>Moonlit keys</option>
+          <option value="nature.mp3">Nature music</option><option value="nature.webm">Nature music II</option><option value="evening.webm">An Evening In</option></select>
+        <div id="seekRow" hidden><span id="elapsedSong"></span><input id="seekSong" aria-label="Track position" type="range" min="0" step="1"><span id="songLength"></span></div>
+      </div>
+      <output id="musicStatus" role="status"></output>
+      <h3>Playback</h3>
+      <div class="mediaCard">
+        <div id="volumeControl"></div>
+        <label class="muteRow"><span>Mute during breaks<small>Sound returns when focus starts</small></span><input id="muteBreaks" type="checkbox"></label>
+      </div>
+      <h3>Library</h3>
+      <div class="mediaTabs" id="musicCats"></div>
+      <div class="mediaFilter"><span id="trackCount"></span><button id="uploadTrack">＋ Import music</button></div>
+      <div id="trackList"></div>
+    </div>
+  </dialog>
   <dialog id="options">
     <form method="dialog">
       <h2>My companion</h2>

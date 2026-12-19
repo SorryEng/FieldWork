@@ -1,7 +1,19 @@
 // Preferences are local to this browser. The Python timer is independent.
 const room = id => document.getElementById(id)
-const preferences = ['fur', 'ribbon', 'song', 'volume']
+const preferences = ['fur', 'ribbon', 'song']
 let audio, volume, loop, beat = 0
+const customSong = new Audio()
+customSong.loop = true
+function stopTrack() {
+  customSong.pause()
+  if (loop) {
+    clearInterval(loop)
+    loop = null
+    audio.suspend()
+  }
+  room('play').textContent = '▶'
+  room('play').setAttribute('aria-label','Play music')
+}
 const songs = [
   [60, 64, 67, 71, 69, 67, 64, 62, 57, 60, 64, 67, 65, 64, 60, 55],
   [62, 65, 69, 72, 76, 72, 69, 65, 58, 62, 65, 69, 67, 65, 62, 57]
@@ -12,7 +24,7 @@ function applyPreferences() {
   style.setProperty('--fur', room('fur').value)
   style.setProperty('--ribbon', room('ribbon').value)
   room('bow').style.display = room('ribbon').value === 'none' ? 'none' : ''
-  if (volume) volume.gain.setTargetAtTime(room('volume').value / 100, audio.currentTime, 0.05)
+
 }
 
 for (const name of preferences) {
@@ -24,7 +36,7 @@ for (const name of preferences) {
   } catch {}
   field.oninput = () => {
     applyPreferences()
-    if (name === 'song') beat = 0
+    if (name === 'song') { stopTrack(); beat = 0 }
     try { localStorage.setItem('fieldwork.' + name, field.value) } catch {}
   }
 }
@@ -58,18 +70,18 @@ room('play').onclick = async () => {
   const button = room('play')
   button.disabled = true
   try {
-    if (loop) {
-      clearInterval(loop)
-      loop = null
-      await audio.suspend()
-      button.textContent = '▶'
-      button.setAttribute('aria-label', 'Play music')
+    if (loop || !customSong.paused) {
+      stopTrack()
+    } else if (room('song').selectedIndex >= songs.length) {
+      await customSong.play()
+      button.textContent = 'Ⅱ'
+      button.setAttribute('aria-label','Pause music')
     } else {
       if (!audio) {
         audio = new AudioContext()
         volume = audio.createGain()
         volume.connect(audio.destination)
-        volume.gain.value = room('volume').value / 100
+        syncBreakMusic()
       }
       await audio.resume()
       playBeat()
@@ -79,8 +91,9 @@ room('play').onclick = async () => {
     }
   } catch {
     button.textContent = '—'
-    button.title = 'Music unavailable in this browser'
+    room('musicStatus').textContent = 'Music unavailable. Choose another track.'
   } finally {
     button.disabled = false
+    updatePlaying()
   }
 }

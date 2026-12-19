@@ -1,0 +1,154 @@
+:root {
+  --gold:#f2c77d;
+  --peach:var(--gold);
+  --muted:#c3bdd1;
+  --glass:linear-gradient(136deg,#221c34ed,#0e1220f5 78%);
+  --ease:cubic-bezier(.2,.85,.3,1);
+}
+body{font-family:"Segoe UI",system-ui,sans-serif}
+button,select,input,a{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button,select,a{font-family:inherit}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.panel,dialog,#quick,#switch,footer>button,footer>.music{
+  background:var(--glass);
+  border:1px solid #ffffff21;
+  box-shadow:0 20px 56px #09082042,inset 0 1px #ffffff08;
+  backdrop-filter:blur(22px);
+}
+.panel{padding:24px 30px;border-radius:26px}
+#quick{
+  display:none;margin:0;padding:7px;gap:6px;
+  position:fixed;left:2.4vw;top:50%;transform:translateY(-50%);
+  border-radius:24px;z-index:1;
+}
+#quick button{width:46px;height:46px;padding:0;justify-content:center;border-radius:16px}
+#quick [aria-current],nav [aria-current]{background:#f2c77d25;color:var(--gold)}
+@media(min-width:920px) and (min-height:600px) {
+  body:not(.immersive) #quick{display:grid}
+  main{padding-left:max(118px,10vw)}
+}
+#drawer nav [aria-current]{background:var(--gold);color:#211a32}
+#drawer nav button:hover:not(:disabled){background:#ffffff1c;color:white}
+#drawer{background:linear-gradient(155deg,#241e37fc,#0d1020fc)}
+#drawer nav{gap:9px}
+#drawer nav button{min-height:48px}
+#menu,#settings,#full,[data-close]{border-radius:14px}
+[data-close]{background:#ffffff0e;font-size:24px}
+#settings,#full{color:#eae5f4}
+#settings:hover,#full:hover,[data-close]:hover{background:#ffffff1c}
+#details,#hint,#round,small,article p{color:var(--muted)}
+#time{font-weight:600;font-size:clamp(72px,8vw,104px);line-height:1.18}
+#time.wide{font-size:clamp(48px,5.5vw,76px)}
+.line{background:#ffffff22;overflow:hidden}
+.line::before{content:"";display:block;height:100%;background:var(--gold);border-radius:inherit;width:var(--progress,0%)}
+#toggle,.accent{color:#271b2b;background:linear-gradient(110deg,#f6d599,#ebb675)}
+#toggle{box-shadow:0 5px 22px #f1ac5121}
+#quickStats{display:flex;background:transparent;width:100%;border-radius:0 0 16px 16px;padding:16px 0 5px}
+#quickStats span{flex:1}
+#quickStats span+span{border-left:1px solid var(--line)}
+#quickStats small{font-weight:500}
+#quickStats:hover{background:#ffffff09}
+#quickStats:hover b{color:var(--gold)}
+#quickStats b{font-size:22px}
+dialog{border-radius:25px;overscroll-behavior:contain;scrollbar-color:#736c87 transparent}
+dialog::backdrop{background:#09061bb0;backdrop-filter:blur(4px)}
+body:has(dialog[open]){overflow:hidden}
+dialog select,dialog input:not([type=range],[type=checkbox]){border-radius:13px;background:#ffffff10}
+dialog h2{letter-spacing:-.03em;font-size:23px}
+#list article{padding:14px;background:#ffffff08;border:1px solid #ffffff14;border-radius:16px;margin-top:10px}
+#list article button:first-of-type{color:var(--gold);background:#ffce801a}
+#list article button{min-height:40px}
+.method,.periods{
+  isolation:isolate;position:relative;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));
+  padding:4px;background:#ffffff0e;border-radius:15px;--index:0;--n:4;
+}
+.method{--n:2;flex:1}
+.tabs #settings,.tabs #full{flex:none;padding:0}
+#confirmPanel{width:min(410px,94vw)}
+#confirmPanel .buttons{margin-top:8px}
+#confirmPanel [value=cancel]{background:#ffffff13;color:white}
+.method:has(#watch[aria-pressed=true]){--index:1}
+.method::before,.periods::before{
+  content:"";position:absolute;z-index:-1;inset:4px auto 4px 4px;
+  width:calc((100% - 8px)/var(--n));border-radius:11px;background:var(--gold);
+  transform:translateX(calc(var(--index)*100%));box-shadow:0 3px 12px #100d192e;
+}
+.method button,.periods button,.tabs .method button:hover,.tabs .method button[aria-pressed=true]{
+  padding:0 3px;min-height:39px;font-weight:600;color:var(--muted);background:transparent;border-radius:11px;
+}
+.periods button{min-height:43px}
+.periods button[aria-pressed=true],.tabs .method button[aria-pressed=true]{color:#211929}
+.periods button:hover:not([aria-pressed=true]),.tabs .method button:hover:not([aria-pressed=true]){color:white;background:#ffffff0c}
+#calendar{width:min(770px,94vw);padding:24px 30px;max-height:95dvh}
+#calendar .row{margin-bottom:18px}
+.headline,.headline>div,#months,.streaks{display:flex;align-items:center;gap:12px}
+.headline{justify-content:space-between;flex-wrap:wrap;margin:17px 0}
+.headline>div:first-child{align-items:baseline}
+#periodTime{font-size:clamp(28px,3vw,41px);letter-spacing:-.04em;font-variant-numeric:tabular-nums;margin:0}
+#periodLabel,#detail,.streaks,#weekdays{color:var(--muted);font-size:14px}
+#months button{padding:0;width:36px;height:36px;font-size:22px}
+#monthName{font-weight:600;font-size:14px}
+#weekdays,#dates{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}
+#weekdays{font-size:13px;text-align:center;margin:0 0 10px}
+#dates button{
+  display:flex;flex-direction:column;justify-content:space-between;text-align:left;
+  min-height:clamp(55px,8.2vh,82px);min-width:0;padding:8px 10px;border:1px solid transparent;
+  border-radius:13px;background:#ffffff08;color:#aca6bc;font-size:13px;font-weight:500;
+}
+#dates b{color:#ebe8f3;font-size:17px;font-weight:600;margin:3px 0 6px}
+#dates .inRange{background:#ffffff10}
+#dates [aria-current=date] span{font-weight:700;color:var(--gold)}
+#dates [aria-pressed=true]{border-color:var(--gold);background:#eebc6c18}
+#dates button:disabled{opacity:.48;background:transparent}
+#dates button:enabled:hover{background:#ffffff1a}
+#dates button:enabled::after{
+  content:"";width:100%;height:3px;border-radius:4px;
+  background:linear-gradient(90deg,var(--gold) var(--fill),#ffffff10 var(--fill))
+}
+#detail{display:block;margin:15px 0;min-height:18px}
+.streaks{border-top:1px solid var(--line);padding-top:17px;align-items:start}
+.streaks>div{flex:1}
+.streaks b{color:#fff;font-size:20px}
+@media(max-width:590px){
+  #calendar{padding:16px 12px;width:97vw;max-width:97vw}
+  .periods button{font-size:13px}
+  #weekdays,#dates{gap:3px}
+  #weekdays{font-size:11px}
+  #dates button{padding:6px 3px;border-radius:8px;min-height:57px;font-size:clamp(9px,2.6vw,12px)}
+  #dates b{font-size:clamp(11px,3.2vw,15px)}
+  .streaks,#detail{font-size:12px}
+  .streaks b{font-size:17px}
+  .panel{padding:18px 14px}
+  .tabs .method button{font-size:clamp(11px,3.35vw,14px)}
+  #time{font-size:min(22vw,88px)}
+  #time.wide{font-size:15vw}
+  #quickStats{padding-top:12px}
+  .headline{margin:12px 0;gap:6px}
+  #months{gap:6px}
+}
+@media(prefers-reduced-motion:no-preference){
+  button,select,a,input{transition:scale .16s var(--ease),background-color .17s,color .17s,box-shadow .18s,filter .18s,border-color .2s}
+  button:enabled:active,a:active,select:active{scale:.956;transition-duration:65ms}
+  .periods::before,.method::before{transition:transform .27s var(--ease)}
+  .line::before{transition:width .55s linear}
+  dialog{opacity:0;transform:translateY(13px) scale(.978);
+    transition:opacity .17s,transform .21s var(--ease),display .21s allow-discrete,overlay .21s allow-discrete}
+  dialog::backdrop{opacity:0;transition:opacity .16s,display .2s allow-discrete,overlay .2s allow-discrete}
+  dialog:not([open]),dialog:not([open])::backdrop{pointer-events:none}
+  #drawer{transform:translateX(-100%)}
+  dialog[open],#drawer[open]{opacity:1;transform:none}
+  dialog[open]::backdrop{opacity:1}
+  @starting-style{
+    dialog[open]{opacity:0;transform:translateY(14px) scale(.978)}
+    #drawer[open]{opacity:0;transform:translateX(-100%)}
+    dialog[open]::backdrop{opacity:0}
+  }
+  #toast:not(:empty),#entries article{animation:arrive .23s var(--ease)}
+  #quick button svg,#friend svg,nav button svg{transition:transform .2s var(--ease)}
+  #quick button:hover svg{transform:translateY(-2px)}
+  #drawer button:hover svg{transform:translateX(3px)}
+  #friend:hover svg{transform:rotate(-6deg)}
+  @keyframes arrive{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+

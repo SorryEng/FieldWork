@@ -1,0 +1,97 @@
+#hub,#dashboard{background:#101016;padding:clamp(14px,2vw,30px);max-height:95dvh;width:min(900px,96vw);scrollbar-width:thin}
+#dashboard{width:min(1460px,97vw)}
+:is(#hub,#dashboard)>.row h2{font-size:clamp(24px,2.4vw,34px)}
+:is(#hub,#dashboard,#personal) [data-close]{padding:0;width:38px;height:38px;font-size:22px}
+#preferences,#personalForm,.settingText,.bio,.legend{display:grid;gap:14px;min-width:0}
+#personalForm label{display:grid;gap:6px}
+#personalForm input[type=color]{height:44px;padding:4px}
+#personalForm label:has([type=checkbox]){display:flex;align-items:center}
+#personalForm input[type=checkbox]{width:auto}
+#preferences>h3{margin:14px 4px 0;font-size:16px;color:var(--muted)}
+#hubMessage:not(:empty){display:block;position:sticky;bottom:0;padding:12px;background:#342e48;border-radius:14px}
+.profileLink,.perks,.group,.chartCard{background:#1d1d25;border-radius:18px;min-width:0;overflow:hidden}
+.profileLink,#hub .setting,.chartHead,.legendLine,.mixBox,.chips{display:flex;align-items:center;gap:14px}
+.profileLink,#hub .setting{color:white;width:100%;text-align:left;padding:18px 20px;font-size:16px}
+#hub .setting{border-radius:0;background:none}
+#hub .setting+.setting{border-top:1px solid #ffffff15}
+#hub button.setting:hover,.profileLink:hover{background:#292834}
+#hub svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.glyph,.avatarBadge{display:grid;place-items:center;width:38px;height:38px;flex:none;background:#ffffff0e;color:var(--gold);border-radius:11px}
+.avatarBadge{width:68px;height:68px;font-size:24px;border-radius:50%}
+.settingText{flex:1;gap:4px;overflow-wrap:anywhere}
+.profileLink strong{font-size:22px}
+:is(#hub,#dashboard) small{color:var(--muted);font-size:14px;font-weight:400}
+#hub .setting>b,.profileLink>b{color:#bfb8c8;margin-left:auto;font-size:22px}
+#hub :is(select,input[type=time]),#dashboard select,#focusTag{width:auto;max-width:100%;border:1px solid #ffffff15;border-radius:10px;padding:8px 10px;background:#32313e;color:#fff;font-size:14px}
+#focusTag{display:block;margin:8px auto 0;font-size:13px;padding:4px 10px;background:#191628b0}
+#focusTag[hidden]{display:none}
+#hub input[type=checkbox]{appearance:none;flex:none;width:48px;height:28px;background:#494957;border-radius:20px;padding:4px;cursor:pointer}
+#hub input[type=checkbox]:before{content:'';display:block;border-radius:50%;width:20px;height:20px;background:white}
+#hub input:checked{background:var(--gold)}
+#hub input:checked:before{transform:translateX(20px);background:#28212f}
+.perks,.chartCard{padding:20px}
+:is(.perks,.chartCard) h3{margin:0;font-size:19px}
+.chips{flex-wrap:wrap;margin:16px 0;gap:8px}
+.chips span{padding:8px 12px;border-radius:30px;background:#ffffff0c;font-size:14px}
+.chips span:before{content:'✓';color:var(--gold);margin-right:8px}
+.perks button{width:100%}
+#banner{display:flex;align-items:center;gap:5%;padding:4% 17% 4% 7%;border-radius:20px;position:relative;min-height:230px;overflow-wrap:anywhere}
+.bigAvatar{font-size:clamp(54px,7vw,100px);font-weight:750;line-height:1.2}
+.bio p{color:inherit;margin:0}
+.bio{max-width:70%}
+.bio h2{font-size:clamp(26px,3vw,44px)}
+#banner button{background:#23212b;color:white;justify-self:start}
+.editAvatar{position:absolute;top:16px;right:16px}
+#charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
+.chartCard.wide{grid-column:1/-1}
+.chartHead{justify-content:space-between;margin-bottom:20px}
+.metrics{display:grid;grid-template-columns:2fr repeat(2,1fr);gap:20px}
+.measure{display:grid;gap:4px;align-content:center;font-size:20px}
+.measure:first-child{grid-row:span 2;font-size:clamp(35px,4vw,54px);color:var(--gold)}
+.plot{position:relative;display:flex;height:150px;margin:25px 14px 36px;background:linear-gradient(#ffffff18 1px,transparent 1px) 0 0/100% 50%;border-bottom:1px solid #ffffff30}
+.plot svg{width:100%;height:100%;position:absolute;fill:none;stroke:var(--gold);stroke-width:2;pointer-events:none}
+#dashboard .datum{flex:1;min-width:0;height:100%;display:flex;justify-content:center;align-items:end;position:relative;padding:0;background:none;border-radius:0;transform:none}
+#dashboard .datum:hover{background:#ffffff08}
+#dashboard .datum small{position:absolute;top:calc(100% + 7px);font-size:12px;white-space:nowrap}
+.datum i{width:68%;max-width:54px;background:var(--gold);border-radius:6px 6px 0 0}
+.datum i.dotPoint{width:0;position:relative}
+.dotPoint:before{content:'';position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:50%;background:var(--gold)}
+.tagGrid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.tagGrid .chartHead{margin:0}
+.tagMetric{min-width:0}
+.tagMetric progress{width:100%;height:10px;accent-color:var(--gold)}
+.mixRing{display:grid;place-items:center;width:34%;aspect-ratio:1;border-radius:50%;background:#343440}
+.mixRing strong{display:grid;place-items:center;background:#1d1d25;width:72%;height:72%;border-radius:50%;font-size:clamp(19px,2vw,30px)}
+.legend{flex:1}
+.legendLine{gap:8px;font-size:14px}
+.legendLine span{flex:1}
+.legendLine i{width:10px;height:10px;border-radius:50%}
+.logEntry{display:grid;grid-template-columns:1fr 1.2fr 1fr 1fr 128px;gap:12px;align-items:center;border-top:1px solid #ffffff14;padding:14px 0}
+@media(max-width:920px){
+ #charts{grid-template-columns:minmax(0,1fr)}
+ .logEntry{grid-template-columns:1fr 1fr}
+ #banner{padding:70px 5% 24px}
+}
+@media(max-width:600px){
+ #hub .setting,.profileLink,.perks,.chartCard{padding:14px;gap:9px}
+ #hub .setting:has(select),#hub .setting:has(input[type=time]){flex-wrap:wrap}
+ #hub .setting :is(select,input[type=time]){flex-basis:100%}
+ .glyph{width:30px;height:30px}
+ #hub .setting{font-size:15px}
+ .metrics{grid-template-columns:1fr 1fr;gap:14px}
+ .measure:first-child{grid-column:1/-1}
+ .mixBox,#banner{flex-direction:column}
+ .legend{width:100%}
+ #banner{text-align:center;gap:18px}
+ #banner .bio{max-width:100%}
+ #banner .bio button{justify-self:center}
+ .chartHead{gap:5px;flex-wrap:wrap}
+ .chartHead h3{font-size:17px}
+ #dashboard .datum small{font-size:10px}
+ .plot{height:120px;margin-inline:10px}
+ #dashboard select{font-size:13px;padding:7px}
+}
+@media(prefers-reduced-motion:no-preference){
+ #hub input:before{transition:transform .18s ease}
+ .chartCard,.perks,.group{animation:arrive .22s var(--ease)}
+}

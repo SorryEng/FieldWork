@@ -1,0 +1,108 @@
+/* The whole clock is an accessible button, including its progress ring. */
+#editTime{position:absolute;inset:0;z-index:1;width:100%;height:100%;padding:0;border-radius:inherit;background:transparent}
+#editTime:hover{background:#ffffff0a;box-shadow:0 0 0 1px #ffffff40}
+.quietTop :is(#phasePicker,#pinBar){display:none}
+body[data-face=Line] .dial,body[data-face=Digital] .dial{border-radius:18px;background:none}
+body[data-face=Line] .dial:before,body[data-face=Digital] .dial:before{
+  inset:auto 3% 29%;height:5px;mask:none;border-radius:20px;
+  background:linear-gradient(to right,var(--signal) var(--progress),#ffffff40 var(--progress))
+}
+body[data-face=Line] .cycleLabel,body[data-face=Digital] .cycleLabel{position:absolute;top:75%}
+body[data-face=Digital] #time{border-radius:14px;background:#10111bbd;padding:8px 12px;font-family:Consolas,monospace;font-weight:700}
+body[data-face=Pie] .dial:before{mask:none;background:conic-gradient(var(--signal) var(--progress),#ffffff35 0);opacity:.6}
+body[data-face=Pie] .dial>*:not(button){position:relative}
+
+#prefs{--coral:#ef8879;--card:#2b2c30;background:#1c1d20;width:min(700px,96vw);max-height:95dvh;scroll-padding-top:90px;padding:0;border-radius:21px;scrollbar-width:thin}
+.prefHeader{display:grid;grid-template-columns:65px 1fr 65px;align-items:center;position:sticky;top:0;z-index:3;padding:16px 20px;background:#1c1d20;border-bottom:1px solid #ffffff0c}
+.prefHeader h2{text-align:center;font-size:25px}
+#prefs [data-close]{width:46px;height:46px;font-size:25px;background:#ffffff0c;border-radius:50%;border:1px solid #ffffff16}
+#saveTimer{color:var(--coral);font-size:18px;background:none;padding:12px 8px}
+#prefs #config{display:grid;padding:22px 20px;gap:30px}
+#config section{min-width:0}
+#config h3{font-size:16px;margin:0 4px;text-transform:uppercase;letter-spacing:.03em}
+#config p{color:#bdbdc4;font-size:15px;margin:6px 4px 12px}
+#prefs #prefError{position:sticky;top:80px;background:#432e30;color:#ffd2c7;padding:12px;border-radius:12px;z-index:2}
+#prefError:empty{display:none}
+#prefs .tabs{margin:0}
+#prefs .method{background:#393a3e}
+#prefs .method:before{background:#754841}
+#prefs .method button{background:none;min-height:46px;color:#c8c8cd;font-size:16px}
+#prefs .method button[aria-pressed=true]{color:white}
+.timerCards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+
+#prefs .timerCards button{position:relative;display:grid;place-items:center;gap:10px;min-width:0;padding:16px 2px;background:var(--card);border-radius:14px;border:1px solid transparent;color:#fff;font-size:15px}
+#prefs .timerCards button[data-value=Custom]{border:1px dashed #818187;background:transparent}
+#prefs .timerCards button[aria-pressed=true]{border-style:solid;border-color:var(--coral);color:var(--coral);background:#ef887910}
+.timerCards button[aria-pressed=true]:after{content:'✓';position:absolute;top:7px;right:7px;border-radius:50%;background:#c35e51;color:white;width:20px;height:20px;font-size:13px;display:grid;place-items:center}
+.timerCards svg{width:44px;height:44px;padding:11px;border-radius:50%;background:#ffffff10;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.timerCards small{color:#c8c8cf;font-weight:400}
+#prefs input:focus-visible,#prefs button:focus-visible{outline-color:var(--coral)}
+.optionGroup{background:var(--card);border-radius:16px;overflow:hidden}
+#prefs .optionGroup label{display:flex;align-items:center;gap:14px;padding:16px 18px;color:#fff;font-size:17px;font-weight:600;cursor:pointer}
+.optionGroup label+label,.volumeBox{border-top:1px solid #ffffff18}
+.optionGroup small{display:block;margin-top:5px;color:#c1c1c8;font-weight:400}
+#prefs input[type=checkbox]{appearance:none;flex:none;margin:0 0 0 auto;width:54px;height:32px;border-radius:20px;cursor:pointer;background:#515256;padding:3px}
+#prefs input[type=checkbox]:before{content:'';display:block;border-radius:50%;width:26px;height:26px;background:#bcbcc0}
+#prefs input:checked{background:#c85f50}
+#prefs input:checked:before{transform:translateX(22px);background:white}
+#faceCards span{width:68px;height:68px;display:grid;place-items:center;color:#fff;font-weight:500;font-size:18px}
+#faceCards [data-value=Ring] span{border:2px solid #ffffff35;border-top-color:var(--coral);border-radius:50%;font-size:14px}
+#faceCards [data-value=Line] span{background:linear-gradient(90deg,var(--coral) 45%,#ffffff40 45%) center 80% /100% 3px no-repeat}
+#faceCards [data-value=Digital] span{font-family:Consolas,monospace;background:#151519;border-radius:9px;height:42px;margin:13px 0}
+#faceCards [data-value=Pie] span{border-radius:50%;background:conic-gradient(#dc6b5b99 60%,#ffffff15 0);font-size:14px}
+.volumeBox{padding:15px 18px;--tone:var(--coral)}
+.volumeBox+.volumeBox{--tone:#63dbca}
+.volumeHeading,.volumeBar{display:flex;align-items:center;gap:12px}
+.volumeHeading strong{flex:1;font-size:16px}
+#prefs .volumeBox button,.volumeHeading output{padding:7px 10px;background:#ffffff0c;color:var(--tone);border-radius:9px;font-size:15px;font-weight:600}
+.volumeBar{margin-top:12px}
+.volumeBar input{min-width:0;flex:1;accent-color:var(--tone)}
+#prefs #timerDefaults{background:var(--card);color:var(--coral);border-radius:16px;text-align:left;padding:20px}
+#prefs button:hover{filter:brightness(1.2)}
+@media(max-width:620px){
+ #prefs #config{padding:16px 12px;gap:22px}
+ .prefHeader{padding:10px 12px;grid-template-columns:54px 1fr 54px}
+ .prefHeader h2{font-size:20px}
+ #saveTimer{font-size:16px;padding:10px 2px}
+ #prefs #prefError{top:67px}
+
+ .timerCards{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ #prefs .timerCards button{padding:10px 1px;font-size:13px;gap:6px}
+ .timerCards small{font-size:12px}
+ #prefs .optionGroup label{padding:14px;font-size:15px}
+ #prefs .optionGroup small{font-size:13px}
+}
+@media(prefers-reduced-motion:no-preference){
+ #prefs input:before{transition:transform .2s var(--ease)}
+ #prefs .timerCards button{transition:border-color .2s,background-color .2s,scale .15s}
+}
+
+.presetHeading,.durationHeading,.durationTrack{display:flex;align-items:center;gap:14px}
+.presetHeading{justify-content:space-between}
+#prefs #extraPreset button{font-size:13px;border-radius:30px;padding:7px 12px;color:#ddd;background:#ffffff0c}
+#prefs #extraPreset button[aria-pressed=true]{color:var(--coral);box-shadow:inset 0 0 0 1px currentColor}
+.durationRow{padding:19px 20px 21px;--tint:color-mix(in srgb,var(--tone) 13%,transparent)}
+.durationRow+.durationRow{border-top:1px solid #ffffff24}
+#prefs .durationHeading label{padding:0;flex:1;font-size:18px;line-height:1.25}
+.durationHeading svg{width:39px;height:39px;padding:9px;flex:none;color:var(--tone);background:var(--tint);stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;border-radius:10px}
+.durationValue{display:flex;gap:4px;align-items:center;justify-content:center;min-width:78px;min-height:38px;background:var(--tint);border-radius:10px;font-weight:600}
+#prefs .durationValue input[type=number]{appearance:textfield;border:0;background:none;text-align:right;width:3.3ch;min-width:0;padding:0;font:inherit;border-radius:3px;scroll-margin:115px}
+#prefs .durationValue input::-webkit-inner-spin-button,#prefs .durationValue input::-webkit-outer-spin-button{appearance:none;margin:0}
+#prefs .durationRow:last-child input[type=number]{text-align:center}
+.durationTrack{gap:10px;margin-top:18px}
+#prefs .durationTrack button{color:var(--tone);background:var(--tint);border-radius:12px;padding:0;flex:none;width:36px;height:36px;font-size:21px}
+.durationTrack input[type=range]{appearance:none;flex:1;min-width:0;height:34px;margin:0;cursor:pointer;accent-color:var(--tone);background:linear-gradient(90deg,var(--tone) var(--fill),#515156 var(--fill)) center / 100% 5px no-repeat}
+.durationTrack input::-webkit-slider-thumb{appearance:none;background:var(--tone);width:25px;height:25px;border-radius:50%;box-shadow:0 1px 5px #0003}
+.durationTrack input::-moz-range-thumb{background:var(--tone);border:0;width:25px;height:25px;border-radius:50%}
+@media(max-width:620px){
+ .durationRow{padding:15px 12px}
+ .durationHeading{gap:8px}
+ #prefs .durationHeading label{font-size:15px}
+ .durationHeading svg{width:32px;height:32px;padding:7px}
+ .durationValue{font-size:14px;min-width:66px}
+ .durationTrack{margin-top:12px}
+}
+@media(prefers-reduced-motion:no-preference){
+ #durationPanel{animation:arrive .22s var(--ease)}
+}
+
