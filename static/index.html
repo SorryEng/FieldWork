@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Fieldwork</title>
+  <link rel="icon" href="/icon.svg">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/client.js" defer></script>
+  <script src="/room.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="brand"><svg viewBox="0 0 40 40" width="35" aria-hidden="true"><path fill="#ffd5b0" d="M25 3a17 17 0 1 0 12 23A17 17 0 0 1 25 3M31 4l2 6 6 2-6 2-2 6-2-6-6-2 6-2Z"/></svg>Fieldwork</div>
+    <a id="switch" href="/?practice">Try practice mode</a>
+  </header>
+  <main>
+    <section class="panel" aria-label="Study timer">
+      <div class="row">
+        <div><h2 id="mode">Classic</h2><p id="details">25 min focus · 5 min break · 15 min long break</p></div>
+        <button id="friend" aria-label="Customize companion" title="Customize companion">
+          <svg viewBox="0 0 100 100" aria-hidden="true">
+            <path d="M13 45L11 16Q11 8 20 12L37 24Q50 20 63 24L80 12Q90 7 89 18L87 45Q106 88 50 88Q-5 88 13 45" fill="var(--fur)" stroke="#392439" stroke-width="4"/>
+            <path fill="#f19690" d="M18 33l-1-14 12 9M82 33l1-14-12 9"/>
+            <path d="M28 51v7m44-7v7" stroke="#33243a" stroke-width="7" stroke-linecap="round"/>
+            <path fill="none" stroke="#33243a" stroke-width="3" d="M42 62q3 7 8 0 5 7 8 0M47 58h6l-3 4Z"/>
+            <path stroke="#e88990" stroke-width="6" stroke-linecap="round" d="M17 63h8m50 0h8"/>
+            <path id="bow" fill="var(--ribbon)" stroke="#392439" stroke-width="3" d="M70 26Q48 6 52 34Q58 42 70 32Q92 49 88 21Q81 15 70 26Z"/>
+          </svg>
+        </button>
+      </div>
+      <div class="dial">
+        <h1 id="phase" aria-live="polite">Focus</h1>
+        <strong id="time">--:--</strong>
+        <div class="line"></div>
+        <span id="round">Connecting…</span>
+      </div>
+      <div class="buttons">
+        <button id="toggle" disabled>Start</button>
+        <button id="reset" disabled>Reset cycle</button>
+      </div>
+      <div id="error" role="alert"></div>
+      <div class="stats">
+        <div><small>Today’s focus</small><b id="total">—</b></div>
+        <div><small>Sessions</small><b id="count">—</b></div>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="music">
+      <button id="play" aria-label="Play music">▶</button>
+      <select id="song" aria-label="Music track"><option>Sunset notes</option><option>Moonlit keys</option></select>
+      <input id="volume" type="range" min="0" max="100" value="30" aria-label="Volume">
+    </div>
+    <button id="customize">My companion</button>
+  </footer>
+  <dialog id="options">
+    <form method="dialog">
+      <h2>My companion</h2>
+      <label>Fur<select id="fur"><option value="#ffdfaf">Honey</option><option value="#fffaf0">Snow</option><option value="#b8abdc">Lilac</option><option value="#a4bdc9">Mist</option></select></label>
+      <label>Bow<select id="ribbon"><option value="#ff827b">Coral</option><option value="#95e4bf">Mint</option><option value="#9ac5ff">Sky</option><option value="none">No bow</option></select></label>
+      <button>Done</button>
+    </form>
+  </dialog>
+</body>
+</html>

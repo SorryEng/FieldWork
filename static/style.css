@@ -1,0 +1,59 @@
+*{box-sizing:border-box}
+:root{color-scheme:dark;--fur:#ffdfaf;--ribbon:#ff827b;--peach:#ffcfad;--line:#ffffff30}
+body{margin:0;min-height:100svh;display:flex;flex-direction:column;color:#fff8ee;font:16px "Segoe UI",sans-serif;background:#211932;position:relative}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(#18152c77,transparent 22%,transparent 75%,#120e2880),url(/sunset.png) center center/cover}
+header,footer,.brand,.row,.buttons,.music,.stats{display:flex;align-items:center;gap:12px}
+header,footer,.row{justify-content:space-between}
+header,footer{padding:24px 5vw}
+.brand{font-weight:700;font-size:25px;letter-spacing:-1px;text-shadow:0 2px 8px #211535}
+main{flex:1;display:flex;align-items:center;padding:12px 8vw}
+.panel,dialog,.music,a,footer>button{background:rgba(28,22,50,.82);backdrop-filter:blur(18px);border:1px solid var(--line);box-shadow:0 15px 45px #180c293d}
+.panel{width:min(450px,100%);border-radius:30px;padding:28px 34px}
+h2,p,h1{margin:0}
+h2{font-size:20px}
+p,small,#round{font-size:14px;color:#eee4f4}
+p{margin-top:5px;line-height:1.5}
+#friend{background:transparent;padding:0;width:60px;flex-shrink:0;display:flex}
+#friend svg{width:100%}
+.dial{text-align:center;padding:35px 0 27px}
+h1{color:var(--peach);font-size:14px;letter-spacing:4px;text-transform:uppercase}
+strong{display:block;font-size:clamp(72px,8vw,112px);font-weight:600;line-height:1.17;letter-spacing:-.055em;font-variant-numeric:tabular-nums}
+.line{height:5px;border-radius:5px;background:linear-gradient(90deg,var(--peach) var(--progress,0%),#ffffff36 0);margin:18px auto 14px;width:86%}
+button,a,select{cursor:pointer;font:600 15px "Segoe UI",sans-serif;text-decoration:none;color:inherit;padding:12px 20px;border-radius:36px}
+button,select{border:0;background:#ffffff1c}
+option{color:#fff;background:#312441}
+button:disabled{opacity:.65;cursor:default}
+button:not(:disabled):hover,a:hover,select:hover{filter:brightness(1.13)}
+:focus-visible{outline:3px solid #ffdf97;outline-offset:4px}
+.buttons button{flex:1;padding:15px 10px;font-size:16px}
+#toggle,#play,form button{background:var(--peach);color:#33223b}
+#toggle{flex:1.35}
+.stats{margin-top:28px;padding-top:18px;border-top:1px solid var(--line);text-align:center}
+.stats div{flex:1}
+.stats div+div{border-left:1px solid var(--line)}
+b{display:block;font-size:23px;margin-top:4px}
+.music{padding:7px 17px 7px 7px;border-radius:50px;gap:6px}
+#play{width:38px;height:38px;padding:0}
+#song{background:transparent;padding:6px}
+#volume{width:85px;accent-color:var(--peach)}
+dialog{border-radius:24px;width:min(350px,92vw);color:white;padding:28px}
+dialog::backdrop{background:#1d10385e}
+form,label{display:grid;gap:12px}
+form{gap:20px}
+#error:not(:empty){padding-top:16px;color:#ffdbaf}
+@media(max-width:720px){
+ body::before{background-position:72% center}
+ header,footer{padding:16px 4vw}
+ .brand{font-size:20px;gap:5px}
+ main{padding:10px 4vw;justify-content:center}
+ .panel{padding:20px}
+ .dial{padding:25px 0}
+ strong{font-size:clamp(68px,20vw,94px)}
+ p{font-size:13px}
+ #friend{width:48px}
+ a,footer>button{font-size:13px;padding:11px 12px}
+ footer{flex-wrap:wrap;justify-content:center}
+ .music{max-width:100%}
+ .stats{margin-top:20px}
+}
+@media(max-width:490px){main{padding-top:18vh}footer>button{display:none}}
