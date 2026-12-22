@@ -20,7 +20,10 @@ function choices(labels, value, onChange, title) {
 }
 function identity() {
   const name=pref('name')||'Student'
-  const initials=Array.from(name).slice(0,2).join('').toUpperCase()
+  // "Juan Dela Cruz" becomes JC; a single word keeps its first two letters.
+  const words=name.trim().split(/\s+/).filter(Boolean)
+  const initials=(words.length>1?[words[0],words.at(-1)].map(w=>Array.from(w)[0]).join(''):
+    Array.from(name.trim()).slice(0,2).join('')).toUpperCase()
   const joined=pref('joined')||current.today
   if (!pref('joined')) storePref('joined',joined)
   return {name,handle:'@'+(pref('handle')||'student'),tint:pref('tint')||'#ffc68e',
@@ -205,9 +208,8 @@ function renderHub() {
     setting('soundsPage',tr('Import music','Magdagdag ng musika'),tr('One local track, up to 50 MB','Isang kanta, hanggang 50 MB'),()=>mediaPicker('track')),
     setting('manage',tr('Language','Wika'),tr('Settings and profile dashboard','Mga setting at profile'),lang))
   prefs.id='appearanceGroup'
-  const time=element('input','')
-  time.type='time'
-  time.value=pref('streakTime')||'20:00'
+  const time=button('',()=>openClock(time))
+  setClock(time,pref('streakTime')||'20:00')
   time.onchange=()=>storePref('streakTime',time.value)
   const browser=toggle('browserAlerts',window.Notification?.permission==='granted')
   browser.onchange=async()=>{
@@ -247,6 +249,7 @@ window.addEventListener('error',()=>{if(pref('diagnostics')==='on') storePref('e
 // Load the timeline only when the profile opens or the timer changes.
 function refreshHub(data) {
   if (!pref('joined')) storePref('joined',data.today)
+  document.querySelectorAll('.sideStreak').forEach(node=>node.textContent=data.focusStreak==null?'':'🔥 '+data.focusStreak)
   if (pref('streakAlerts')==='on' && !data.total && data.days[offsetDate(data.today,-1)] &&
       data.local>=(pref('streakTime')||'20:00')) alertOnce('streak'+data.today,'Keep your streak going with a focus session today.')
   if (!get('dashboard').open) return
@@ -272,21 +275,17 @@ function openDashboard() {
 function renderBanner() {
   const user=identity()
   const banner=get('banner')
-  const days=new Set(reportRows.filter(r=>r.done&&r.phase==='Focus').map(r=>r.day))
-  let key=days.has(current.today)?current.today:offsetDate(current.today,-1)
-  let streak=0
-  while (days.has(key)) {streak++; key=offsetDate(key,-1)}
-  document.querySelectorAll('.sideStreak').forEach(node=>node.textContent='🔥 '+streak)
+  const streak=current.focusStreak??0
   banner.style.backgroundColor=user.tint
   banner.style.color=ink(user.tint)
   const hidden=pref('hideProfile')==='on'
   banner.replaceChildren(block('bigAvatar',hidden?'✦':user.avatar),
     block('bio',element('h2',hidden?'Private profile':user.name),element('p',hidden?'':user.handle+'  ·  '+user.since),
-    button('🔥 '+streak+' '+tr(streak===1?'day':'days','araw'),openCalendar)),
+    button('🔥 '+streak+' '+tr(streak===1?'day':'days','araw')+'  ›',()=>typeof openStreak==='function'?openStreak():openCalendar())),
     button(tr('Edit avatar','Baguhin ang avatar'),editProfile,'editAvatar'))
 }
 const periods={trend:'7',weekday:'7'}
-const ranges=()=>({'1':tr('Today','Ngayon'),'7':tr('7 days','7 araw'),'30':tr('30 days','30 araw'),all:tr('All time','Lahat')})
+const ranges=()=>({'1':tr('Today','Ngayon'),'7':tr('7 days','7 araw'),'30':tr('30 days','30 araw'),'365':tr('Year','Taon'),all:tr('All time','Lahat')})
 function chartCard(id,title,draw,wide=false) {
   const period=periods[id]||'1'
   const host=block('chartBody')
@@ -305,7 +304,17 @@ function chartCard(id,title,draw,wide=false) {
 }
 const sumTime=rows=>rows.reduce((sum,r)=>sum+r.seconds,0)
 const focusRows=rows=>rows.filter(r=>r.phase==='Focus'&&r.done)
-function summaryChart(host,rows) {
+// Compare today with yesterday up to the same time of day.
+function versusYesterday() {
+  const yesterday=offsetDate(current.today,-1)
+  const today=sumTime(focusRows(reportRows.filter(r=>r.day===current.today)))
+  const before=sumTime(focusRows(reportRows.filter(r=>r.day===yesterday&&(r.end||'00:00')<=current.local)))
+  const gap=Math.abs(today-before)
+  if (!today&&!before) return ''
+  if (gap<60) return '= '+tr('Same as yesterday at this time','Kapareho kahapon sa oras na ito')
+  return (today>before?'↑ ':'↓ ')+shortTime(gap)+' '+(today>before?tr('more','higit'):tr('less','kulang'))+' '+tr('than yesterday at this time','kaysa kahapon sa oras na ito')
+}
+function summaryChart(host,rows,range) {
   const focus=focusRows(rows)
   const attempts=rows.filter(r=>r.phase==='Focus')
   const total=sumTime(focus)
@@ -317,7 +326,14 @@ function summaryChart(host,rows) {
     if(icon)measure.prepend(plannerIcon(icon))
     return measure
   }
-  host.append(block('metrics',stat(tr('Focus time','Oras ng pag-aaral'),shortTime(total)),
+  const first=stat(tr('Focus time','Oras ng pag-aaral'),shortTime(total))
+  const compare=range==='1'&&versusYesterday()
+  if (compare) {
+    const line=element('small',compare)
+    line.className='compare '+(compare[0]==='↑'?'up':compare[0]==='↓'?'down':'')
+    first.append(line)
+  }
+  host.append(block('metrics',first,
     stat(tr('Completed sessions','Natapos na sesyon'),focus.length+' / '+attempts.length),
     stat(tr('Average session','Karaniwang tagal'),shortTime(Math.round(total/(focus.length||1)))),
     stat(tr('Pauses recorded','Mga paghinto'),!pauses.length&&attempts.length?'—':pauses.reduce((n,r)=>n+r.pauses,0)),
@@ -393,22 +409,40 @@ function mix(host,rows) {
   const completed=rows.filter(r=>r.done)
   const total=sumTime(completed)
   const legend=block('legend')
-  let stop=0
-  const gradients=['Focus','Short break','Long break'].map((phase,i)=>{
+  const colors=['var(--gold)','#65dec9','#a39bec']
+  const slices=['Focus','Short break','Long break'].map((phase,i)=>{
     const value=sumTime(completed.filter(r=>r.phase===phase))
-    const percentage=total?value/total*100:0
-    const color=['var(--gold)','#65dec9','#a39bec'][i]
+    return {phase,value,percentage:total?value/total*100:0,color:colors[i]}
+  })
+  const center=element('strong',''), caption=element('small','')
+  const ring=block('mixRing',center,caption)
+  // Pointing at a row highlights its slice and shows its share in the middle.
+  function paint(active=0) {
+    let stop=0
+    const parts=slices.map((slice,i)=>{
+      const start=stop
+      stop+=slice.percentage
+      const color=i===active?slice.color:'color-mix(in srgb,'+slice.color+' 28%,#1d1d25)'
+      return color+' '+start+'% '+stop+'%'
+    })
+    if (total) ring.style.background='conic-gradient('+parts.join(',')+')'
+    center.textContent=total?Math.round(slices[active].percentage)+'%':'—'
+    caption.textContent=total?slices[active].phase:''
+    legend.querySelectorAll('.legendLine[data-index]').forEach(line=>line.classList.toggle('active',+line.dataset.index===active))
+  }
+  slices.forEach((slice,i)=>{
     const mark=element('i','')
-    mark.style.background=color
-    legend.append(block('legendLine',mark,element('span',phase),element('b',shortTime(value)),element('small',Math.round(percentage)+'%')))
-    const start=stop
-    stop+=percentage
-    return color+' '+start+'% '+stop+'%'
+    mark.style.background=slice.color
+    const line=block('legendLine',mark,element('span',slice.phase),element('b',shortTime(slice.value)),element('small',Math.round(slice.percentage)+'%'))
+    line.dataset.index=i
+    line.tabIndex=0
+    line.onmouseenter=line.onfocus=()=>paint(i)
+    line.onmouseleave=line.onblur=()=>paint(0)
+    legend.append(line)
   })
   legend.append(block('legendLine',element('span',tr('Total','Kabuuan')),element('b',shortTime(total))))
-  const ring=block('mixRing',element('strong',total?Math.round(sumTime(focusRows(rows))*100/total)+'%':'—'))
-  if (total) ring.style.background='conic-gradient('+gradients.join(',')+')'
   host.append(block('mixBox',ring,legend))
+  paint(0)
 }
 function byTag(host,rows) {
   const focus=focusRows(rows)
@@ -422,14 +456,23 @@ function byTag(host,rows) {
 function sessions(host,rows) {
   if (!rows.length) return host.append(element('p',tr('No sessions in this period.','Wala pang sesyon.')))
   if (rows.some(r=>r.pauses===null)) host.append(element('p','Earlier records have estimated start times (≈). Pause counts and breaks were not recorded.'))
-  let index=0
+  let index=0, lastDay=''
   const more=button('Show more',appendRows)
   function appendRows() {
     more.remove()
     for (const row of rows.slice(index,index+30)) {
-      const entry=block('logEntry',element('strong',row.phase),element('small',(row.pauses===null?'≈ ':'')+row.start.replace('T',' ')),
-        element('span',shortTime(row.seconds)+' / '+shortTime(row.target)),
-        element('small',row.done?tr('Completed','Tapos'):tr('Interrupted','Naputol')))
+      if (row.day!==lastDay) {
+        lastDay=row.day
+        const label=row.day===current.today?tr('Today','Ngayon'):row.day===offsetDate(current.today,-1)?tr('Yesterday','Kahapon'):
+          labelDate(row.day,{weekday:'long',month:'short',day:'numeric',...(row.day.slice(0,4)!==current.today.slice(0,4)?{year:'numeric'}:{})})
+        host.append(element('h4',label))
+        host.lastChild.className='logDay'
+      }
+      const status=element('small',row.done?tr('Completed','Tapos'):tr('Ended early','Natapos nang maaga'))
+      status.className='badge '+(row.done?'done':'early')
+      const entry=block('logEntry',element('strong',row.phase),element('small',(row.pauses===null?'≈ ':'')+row.start.slice(11)),
+        element('span',shortTime(row.seconds)+' / '+shortTime(row.target)),status)
+      entry.dataset.phase=row.phase
       if(row.phase==='Focus') entry.append(choices(Object.fromEntries(current.tags.map(t=>[t,t])),row.tag,async tag=>{
         if (!await update('tag',{tag,id:row.id})) {reportNeeded=true;notify('Could not save tag.')}
       },'Session tag'))

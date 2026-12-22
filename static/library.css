@@ -3,7 +3,7 @@ body{isolation:isolate}
 body::before{background:linear-gradient(rgb(8 10 22 / var(--shade,.4)),rgb(8 10 22 / var(--shade,.4))),var(--room-art,url(/sunset.png)) center/cover}
 #list::backdrop,#dashboard::backdrop{background:linear-gradient(#100e2099,#100e2099),var(--room-art,url(/sunset.png)) center/cover}
 body:has(#wallpaper:not([hidden])) :is(#list,#dashboard)::backdrop{background:#100e20ad;backdrop-filter:blur(10px)}
-.roomSide small,#themePage span{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.roomSide small,#themePage span,#soundsPage span{max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .mediaPanel{width:min(900px,96vw);max-height:95dvh;background:#1b1b1f;padding:0;scrollbar-width:thin;border-radius:22px;--tone:#e78071;scroll-padding-top:84px}
 #musicPanel{width:min(700px,96vw)}
 .mediaTitle{display:grid;place-items:center;height:84px;position:sticky;top:0;background:#1b1b1f;border-bottom:1px solid #ffffff10;z-index:2}

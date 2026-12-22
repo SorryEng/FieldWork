@@ -95,3 +95,20 @@
  #hub input:before{transition:transform .18s ease}
  .chartCard,.perks,.group{animation:arrive .22s var(--ease)}
 }
+
+/* Today compared with yesterday, ring hover, sessions grouped by day. */
+.measure .compare{order:1;font-size:13px;color:var(--muted);font-weight:500}
+.measure .compare.up{color:#7fe0b0}
+.measure .compare.down{color:#ffb4a8}
+.mixRing{position:relative;transition:background .2s}
+.mixRing small{position:absolute;top:62%;font-size:12px!important}
+.mixRing strong{padding-bottom:10px}
+.legendLine[data-index]{border-radius:9px;padding:6px 8px;margin:0 -8px;cursor:default}
+.legendLine.active{background:#ffffff0d}
+.logDay{margin:18px 0 0;padding-top:12px;border-top:1px solid #ffffff14;font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);text-align:center}
+.logDay+.logEntry{border-top:0}
+.logEntry .badge{justify-self:start;padding:3px 9px;border-radius:20px;font-size:12px!important}
+.badge.done{background:#7fe0b01a;color:#9be8c2!important}
+.badge.early{background:#ffb4a81a;color:#ffc2b8!important}
+.logEntry[data-phase="Short break"] strong{color:#65dec9}
+.logEntry[data-phase="Long break"] strong{color:#a39bec}

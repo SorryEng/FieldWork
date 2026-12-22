@@ -21,6 +21,8 @@
   <script src="/settings.js" defer></script>
   <link rel="stylesheet" href="/library.css">
   <script src="/library.js" defer></script>
+  <link rel="stylesheet" href="/streak.css">
+  <script src="/streak.js" defer></script>
 </head>
 <body>
   <video id="wallpaper" hidden muted loop playsinline></video>
@@ -36,16 +38,7 @@
     <section class="panel" aria-label="Study timer">
       <div class="row">
         <div><h2 id="mode">Classic</h2><p id="details">25 min focus · 5 min break · 15 min long break</p></div>
-        <button id="friend" aria-label="Customize companion" title="Customize companion">
-          <svg viewBox="0 0 100 100" aria-hidden="true">
-            <path d="M13 45L11 16Q11 8 20 12L37 24Q50 20 63 24L80 12Q90 7 89 18L87 45Q106 88 50 88Q-5 88 13 45" fill="var(--fur)" stroke="#392439" stroke-width="4"/>
-            <path fill="#f19690" d="M18 33l-1-14 12 9M82 33l1-14-12 9"/>
-            <path d="M28 51v7m44-7v7" stroke="#33243a" stroke-width="7" stroke-linecap="round"/>
-            <path fill="none" stroke="#33243a" stroke-width="3" d="M42 62q3 7 8 0 5 7 8 0M47 58h6l-3 4Z"/>
-            <path stroke="#e88990" stroke-width="6" stroke-linecap="round" d="M17 63h8m50 0h8"/>
-            <path id="bow" fill="var(--ribbon)" stroke="#392439" stroke-width="3" d="M70 26Q48 6 52 34Q58 42 70 32Q92 49 88 21Q81 15 70 26Z"/>
-          </svg>
-        </button>
+
       </div>
       <div id="phasePicker" aria-label="Choose interval">
         <button>Focus</button><button>Short break</button><button>Long break</button>
@@ -80,7 +73,26 @@
     <button id="customize">My companion</button>
   </footer>
   <button id="exit" hidden>Exit full screen</button>
-  <output id="toast" role="status"></output>
+  <div id="catChat">
+    <div class="speech" hidden>
+      <div class="speechLines">
+        <output id="toast" role="status"></output>
+        <section id="alerts" aria-live="polite"></section>
+      </div>
+      <button type="button" id="quietCat" aria-label="Dismiss message">&times;</button>
+    </div>
+        <button id="friend" aria-label="Customize companion" title="Customize companion">
+          <svg viewBox="0 0 100 100" aria-hidden="true">
+            <path d="M13 45L11 16Q11 8 20 12L37 24Q50 20 63 24L80 12Q90 7 89 18L87 45Q106 88 50 88Q-5 88 13 45" fill="var(--fur)" stroke="#392439" stroke-width="4"/>
+            <path fill="#f19690" d="M18 33l-1-14 12 9M82 33l1-14-12 9"/>
+            <path d="M28 51v7m44-7v7" stroke="#33243a" stroke-width="7" stroke-linecap="round"/>
+            <ellipse class="chatMouth" cx="50" cy="65" rx="4.5" ry="4" fill="#4b2537"/>
+            <path fill="none" stroke="#33243a" stroke-width="3" d="M42 62q3 7 8 0 5 7 8 0M47 58h6l-3 4Z"/>
+            <path stroke="#e88990" stroke-width="6" stroke-linecap="round" d="M17 63h8m50 0h8"/>
+            <path id="bow" fill="var(--ribbon)" stroke="#392439" stroke-width="3" d="M70 26Q48 6 52 34Q58 42 70 32Q92 49 88 21Q81 15 70 26Z"/>
+          </svg>
+        </button>
+  </div>
   <dialog id="confirmPanel" aria-labelledby="question" aria-describedby="consequence">
     <form method="dialog">
       <h2 id="question"></h2>
@@ -108,27 +120,30 @@
   </dialog>
   <dialog id="calendar" aria-labelledby="statsTitle">
     <div class="row"><h2 id="statsTitle">Statistics</h2><button data-close aria-label="Close statistics">×</button></div>
-    <div class="periods" role="group" aria-label="Reporting period">
-      <button data-range="1">Today</button>
-      <button data-range="7">7 days</button>
-      <button data-range="month">Month</button>
-      <button data-range="30">30 days</button>
-    </div>
-    <div class="headline">
-      <div aria-live="polite"><b id="periodTime">—</b><span id="periodLabel"></span></div>
-      <div id="months" hidden>
-        <button id="earlier" aria-label="Previous month">‹</button>
-        <span id="monthName"></span>
-        <button id="later" aria-label="Next month">›</button>
+    <div id="statsBody">
+      <div class="periods" role="group" aria-label="Reporting period">
+        <button data-range="1">Today</button>
+        <button data-range="7">7 days</button>
+        <button data-range="month">Month</button>
+        <button data-range="30">30 days</button>
       </div>
-    </div>
-    <div id="weekdays" aria-hidden="true"></div>
-    <div id="dates" role="group" aria-label="Daily focus calendar"></div>
-    <output id="detail" aria-live="polite">Loading study history…</output>
-    <div class="streaks">
-      <div>Current streak<b id="streak">—</b></div>
-      <div>Best streak<b id="best">—</b></div>
-      <div>Sessions in range<b id="rangeCount">—</b></div>
+      <div class="headline">
+        <div aria-live="polite"><span id="periodLabel"></span><b id="periodTime">—</b></div>
+        <div id="months" hidden>
+          <button id="earlier" aria-label="Previous month">‹</button>
+          <span id="monthName"></span>
+          <button id="later" aria-label="Next month">›</button>
+        </div>
+      </div>
+      <div id="weekdays" aria-hidden="true"></div>
+      <div id="dates" role="group" aria-label="Daily focus calendar"></div>
+      <output id="detail" aria-live="polite">Loading study history…</output>
+      <div class="streaks">
+        <div>Sessions completed<b id="rangeCount">—</b></div>
+        <button id="streakOpen" class="streakLink" type="button">Current streak<b id="streak">—</b></button>
+        <div>All-time best<b id="best">—</b></div>
+      </div>
+      <p id="streakNote"></p>
     </div>
   </dialog>
   <dialog id="prefs" aria-labelledby="prefTitle">
@@ -208,13 +223,45 @@
     <div class="plannerBody">
       <section class="board">
         <div class="row"><button id="unfold" aria-label="Expand sidebar" hidden>☰</button>
-          <h2 id="listTitle"></h2><span id="score"></span>
+          <h2 id="listTitle"></h2><progress id="taskMeter" hidden aria-label="Tasks completed"></progress><span id="score" aria-live="polite"></span>
+          <button id="taskOptions" hidden aria-label="Task filters and sorting" title="Task filters and sorting"></button>
           <button id="newItem" class="accent">+ New</button>
           <button id="guide" aria-label="About this view">ⓘ</button>
           <button data-close aria-label="Close planner">×</button>
         </div>
         <p id="instructions" hidden></p>
         <div id="dayStrip"></div>
+        <div id="taskTools" hidden>
+          <form id="fastAdd"><button type="button" id="quickOpen" aria-label="More task options" title="More task options" aria-expanded="false" aria-controls="quickTask">+</button><input aria-label="Add a task" placeholder="Add a task" maxlength="80" required autocomplete="off"><button>To Do &rarr;</button></form>
+          <form id="quickTask" hidden>
+            <div class="quickLine"><input id="quickName" placeholder="New task…" aria-label="Task name" maxlength="80" required autocomplete="off"><button type="button" aria-label="Close quick entry" id="quickClose">×</button></div>
+            <div class="quickGrid">
+              <label>Status<select id="quickStage"><option>To Do</option><option>In progress</option><option>Backlog</option></select></label>
+              <label>Priority<select id="quickPriority"><option>High</option><option selected>Medium</option><option>Low</option></select></label>
+              <label>Due date<input type="date" id="quickDue" min="0001-01-01" max="9999-12-31"></label>
+              <label>Labels<input id="quickLabels" maxlength="100" placeholder="Study, EE"></label>
+            </div>
+          <button type="button" class="studyPick" id="quickStudy">Study time</button>
+            <div class="quickLine"><label class="quickLength"><input id="quickLength" type="number" min="1" max="1440" required><span id="quickUnit">min</span></label>
+              <label class="quickRepeat"><input id="quickRepeat" type="checkbox">Add more</label><button class="accent" id="quickSave">Add</button></div>
+          </form>
+          <div class="taskFilters">
+            <input type="search" id="taskSearch" placeholder="Search tasks" aria-label="Search tasks and notes">
+            <select id="quickFilter" aria-label="Filter tasks">
+              <option value="">All tasks</option><option>Open only</option><option>Overdue</option><option>High priority</option><option>Scheduled today</option><option>Unscheduled</option>
+              <optgroup label="Priority"><option>High</option><option>Medium</option><option>Low</option></optgroup>
+              <optgroup label="Status"><option>Backlog</option><option>To Do</option><option>In progress</option><option>Done</option></optgroup>
+              <optgroup label="Labels" id="labelFilters"></optgroup>
+            </select>
+            <select id="taskSort" aria-label="Sort tasks">
+              <option value="rank">Suggested order</option><option value="deadline">Deadline</option>
+              <option value="priority">Priority</option><option value="remaining">Time left</option>
+              <option value="new">Newest first</option><option value="study">Study time</option>
+            </select>
+          </div>
+          <div id="suggestion" hidden></div>
+        </div>
+        <div id="undoBar" hidden><span></span><button type="button" id="undoTask">Undo</button></div>
         <div id="entries"></div>
         <output id="listError" role="alert"></output>
       </section>
@@ -224,11 +271,7 @@
   <dialog id="editor" aria-labelledby="editorTitle">
     <form id="create">
       <div class="row"><h2 id="editorTitle"></h2><button type="button" data-close aria-label="Close editor">×</button></div>
-      <label><span>Name <small id="counter"></small></span><input id="title" required autocomplete="off"></label>
-      <div id="taskFields">
-        <label>List<select id="bucket"><option value="todo">To Do</option><option value="inbox">Inbox</option></select></label>
-        <label>Notes<textarea id="notes" maxlength="500" rows="3"></textarea></label>
-      </div>
+      <label><span><span id="nameLabel">Name</span> <small id="counter"></small></span><input id="title" required autocomplete="off"></label>
       <div id="habitFields">
         <fieldset><legend>Icon</legend><div id="icons"></div></fieldset>
         <fieldset><legend>Type</legend>
@@ -236,7 +279,38 @@
           <p id="typeHelp"></p>
         </fieldset>
       </div>
-      <label id="targetWrap"><span id="targetLabel"></span><input id="target" type="number" min="1" max="1440" required></label>
+      <fieldset id="targetWrap">
+        <legend id="targetLabel">Focus time</legend>
+        <div id="quickTimes" class="segments"></div>
+        <div id="timeEntry">
+          <button type="button" id="lessTime" aria-label="Decrease time">−</button>
+          <label><input id="target" type="number" min="1" max="1440" required inputmode="numeric" aria-labelledby="targetLabel timeUnit"><span id="timeUnit"></span></label>
+          <button type="button" id="moreTime" aria-label="Increase time">+</button>
+        </div>
+        <small id="estimateHint" aria-live="polite"></small>
+      </fieldset>
+      <div id="taskFields">
+        <fieldset>
+          <legend>Deadline <small>(optional)</small></legend>
+          <div class="segments" id="quickDays">
+            <button type="button" id="noDue">None</button>
+            <button type="button" id="dueToday">Today</button>
+            <button type="button" id="dueTomorrow">Tomorrow</button>
+            <input type="date" id="taskDeadline" aria-label="Custom deadline" min="0001-01-01" max="9999-12-31">
+          </div>
+        </fieldset>
+          <button type="button" class="studyPick" id="taskStudy">Study time</button>
+        <details id="extraTask">
+          <summary>More details <small id="planSummary"></small></summary>
+          <div class="taskPlan">
+            <label>Priority<select id="taskPriority"><option>High</option><option selected>Medium</option><option>Low</option></select></label>
+            <label>List<select id="bucket"><option value="todo">To Do</option><option value="inbox">Inbox</option></select></label>
+            <label>Status<select id="taskStage"><option>To Do</option><option>In progress</option><option>Backlog</option></select></label>
+            <label>Labels<input id="taskLabels" maxlength="100" placeholder="Study, EE"></label>
+          </div>
+          <label>Notes<textarea id="notes" maxlength="500" rows="2" placeholder="Add a reminder or a first step"></textarea></label>
+        </details>
+      </div>
       <div id="scheduleFields">
         <fieldset><legend>Schedule</legend>
           <div id="schedules" class="segments"><button type="button" data-key="daily">Daily</button><button type="button" data-key="days">Set days</button><button type="button" data-key="weekly">Per week</button></div>
@@ -246,12 +320,13 @@
         <label>Your cue<input id="cue" maxlength="160" placeholder="After my first coffee…"></label>
         <fieldset><legend>Reminder</legend>
           <div id="alarms" class="segments"></div>
-          <label>Specific time<input type="time" id="alarm"></label>
+          <button type="button" id="alarm"></button>
           <p>Reminders work while Fieldwork is open.</p>
         </fieldset>
       </div>
       <output id="editorError" role="alert"></output>
-      <div class="buttons actions"><button type="button" data-close>Cancel</button><button id="add" class="accent">Create</button></div>
+      <button id="reloadItem" type="button" hidden>Reload saved version</button>
+      <div class="buttons actions"><button type="button" data-close>Cancel</button><button id="add" class="accent">Create</button><button id="addFocus" hidden>Create &amp; start</button></div>
     </form>
   </dialog>
   <dialog id="recap" aria-labelledby="recapTitle">
@@ -265,7 +340,7 @@
         <label><input type="radio" name="when" value="08:00">Morning<span>8:00 AM</span></label>
         <label><input type="radio" name="when" value="20:00">Evening<span>8:00 PM</span></label>
         <label><input type="radio" name="when" value="other">Other time<span>Choose ›</span></label>
-        <input type="time" id="customTime" aria-label="Other reminder time" hidden>
+        <button type="button" id="customTime" hidden>Choose time</button>
       </div>
       <p>Fieldwork needs to be open to remind you. Browser alerts are optional.</p>
       <output id="recapError" role="alert"></output>
@@ -297,7 +372,26 @@
       <button class="accent">Save profile</button>
     </form>
   </dialog>
-  <section id="alerts" aria-live="polite"></section>
+  <dialog id="streakPage" aria-labelledby="streakTitle">
+    <div class="row"><h2 id="streakTitle">Focus Streak</h2><button id="streakInfo" aria-label="About Focus Streak">ⓘ</button><button data-close aria-label="Close Focus Streak">×</button></div>
+    <div id="streakBody"></div>
+    <output id="streakMessage" role="status"></output>
+  </dialog>
+  <dialog id="streakAbout" aria-labelledby="aboutTitle">
+    <div class="row"><h2 id="aboutTitle">About Focus Streak</h2><button data-close aria-label="Close">×</button></div>
+    <h3>What counts</h3>
+    <p>Every day you finish at least one focus session adds a day to your streak. Breaks don't count, and a session counts for the day it ends.</p>
+    <h3>Freezes</h3>
+    <p>A missed day is covered by a freeze on its own, so your streak goes on without growing. You get one freeze each month, and an unused one doesn't carry over.</p>
+    <h3>Mending a streak</h3>
+    <p>Missed a day with no freeze left? Finish two focus sessions the next day and your streak picks up where it left off. Works once a month.</p>
+    <h3>Rest days</h3>
+    <p>Pick up to 2 days of the week to take off. Missing one never breaks your streak and uses no freeze, and a session on one still counts.</p>
+    <h3>Away</h3>
+    <p>For holidays, illness and exam weeks: up to 30 days at a time and 60 days a year. Your streak holds and no freeze is used. Sessions you finish still count.</p>
+    <h3>Practice mode</h3>
+    <p>Practice keeps its own streak and settings.</p>
+  </dialog>
 
   <dialog id="themePanel" class="mediaPanel" aria-label="Theme">
     <div class="mediaTitle"><h2>Theme</h2><button data-close aria-label="Close theme">×</button></div>
@@ -345,6 +439,33 @@
       <label>Fur<select id="fur"><option value="#ffdfaf">Honey</option><option value="#fffaf0">Snow</option><option value="#b8abdc">Lilac</option><option value="#a4bdc9">Mist</option></select></label>
       <label>Bow<select id="ribbon"><option value="#ff827b">Coral</option><option value="#95e4bf">Mint</option><option value="#9ac5ff">Sky</option><option value="none">No bow</option></select></label>
       <button>Done</button>
+    </form>
+  </dialog>
+  <dialog id="taskChoices" aria-labelledby="choiceTitle">
+    <header><h2 id="choiceTitle"></h2><button type="button" aria-label="Close choices">&times;</button></header>
+    <div id="choiceRows"></div>
+  </dialog>
+  <dialog id="clockChoice" aria-labelledby="clockTitle">
+    <header><h2 id="clockTitle">Study time</h2><button type="button" aria-label="Cancel time selection">&times;</button></header>
+    <form id="clockForm">
+      <div id="clockDay">
+        <div class="clockButtons"><button type="button">Today</button><button type="button">Tomorrow</button></div>
+        <input id="studyDay" type="date" aria-label="Study date" required min="0001-01-01" max="9999-12-31">
+      </div>
+      <div class="dialReadout">
+        <button type="button" id="clockHour"></button><span>:</span>
+        <button type="button" id="clockMinute"></button>
+        <div id="clockPeriod"><button type="button">AM</button><button type="button">PM</button></div>
+      </div>
+      <div id="clockFace" role="slider" tabindex="0">
+        <div class="dialHand"></div>
+      </div>
+      <details id="clockShortcuts">
+        <summary>Quick picks</summary>
+        <div class="clockButtons" id="clockPicks"></div>
+      </details>
+      <p id="clockNote"></p>
+      <div class="clockButtons"><button type="button" id="clearClock">Anytime</button><button class="accent">Set time</button></div>
     </form>
   </dialog>
 </body>

@@ -47,6 +47,7 @@ def report(db, mode):
       WHERE s.mode=? AND i.id IS NULL ORDER BY 4 DESC""", (mode, mode))
     return [dict(id=i, phase=phase, day=datetime.fromtimestamp(end).date().isoformat(),
                  start=datetime.fromtimestamp(start).strftime("%Y-%m-%dT%H:%M"),
+                 end=datetime.fromtimestamp(end).strftime("%H:%M"),
                  seconds=seconds, target=target, pauses=pauses, tag=tag, done=bool(done))
             for i, phase, start, end, seconds, target, pauses, tag, done in rows]
 

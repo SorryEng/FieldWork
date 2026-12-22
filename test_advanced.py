@@ -87,7 +87,7 @@ class AdvancedTimerTests(unittest.TestCase):
                 nonlocal data
                 data = state('study', action, data['revision'], start + offset, path, options)
 
-            for kind, target in [('task',60), ('habit',30)]:
+            for kind, target in [('task',25), ('habit',30)]:
                 send('item', operation='add', kind=kind, title=kind, target=target)
                 send('item', operation='pin', kind=kind, id=data['items'][0]['id'])
             send('start')

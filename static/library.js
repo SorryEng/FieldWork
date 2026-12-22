@@ -186,6 +186,7 @@ function updatePlaying(){
   get('play').textContent=playing?'Ⅱ':'▶'
   get('play').setAttribute('aria-label',playing?'Pause music':'Play music')
   for(const nav of [homeSide,profileSide])nav.music.textContent=track.name
+  get('soundsPage').replaceChildren(plannerIcon('soundsPage'),'Music',element('span',track.name))
   updateSeek()
 }
 function selectTrack(id,playNow){

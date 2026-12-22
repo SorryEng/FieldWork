@@ -40,7 +40,7 @@ dialog{border-radius:24px;width:min(350px,92vw);color:white;padding:28px}
 dialog::backdrop{background:#1d10385e}
 form,label{display:grid;gap:12px}
 form{gap:20px}
-#error:not(:empty){padding-top:16px;color:#ffdbaf}
+#error:not(:empty){margin-top:16px;padding:9px 16px;color:#ffe3c2;background:#2a1720e6;border:1px solid #ff9a8a66;border-radius:14px;width:fit-content;max-width:min(92vw,460px);margin-inline:auto;text-align:center;backdrop-filter:blur(6px)}
 @media(max-width:720px){
  body::before{background-position:72% center}
  header,footer{padding:16px 4vw}
@@ -102,8 +102,7 @@ article h3{margin:0}
 article button{padding:9px 15px;margin:2px 8px 0 0}
 .chart{display:grid;grid-template-columns:52px 1fr 92px;align-items:center;gap:12px;margin:12px 0;font-size:14px}
 progress{width:100%;min-width:0;accent-color:var(--peach)}
-#toast:not(:empty),#exit{position:fixed;top:18px;right:5vw;padding:14px 18px;background:#201934;color:var(--peach);border:1px solid var(--line);border-radius:20px;max-width:90vw}
-#toast:not(:empty){top:auto;bottom:90px;pointer-events:none}
+#exit{position:fixed;top:18px;right:5vw;padding:14px 18px;background:#201934;color:var(--peach);border:1px solid var(--line);border-radius:20px;max-width:90vw}
 .immersive header,.immersive footer,.immersive .tabs,.immersive .stats,.immersive .panel>.row{display:none}
 .immersive main{justify-content:center;padding-top:72px}
 @media(max-width:540px){

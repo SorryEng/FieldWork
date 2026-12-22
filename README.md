@@ -123,3 +123,36 @@ The new layout and menu interactions are in static/focus.css and static/focus.js
 Click the clock or the timer gear. In Study mode, select Custom to reveal the four duration controls. Drag a slider, use the plus and minus buttons, or type a value in the badge. Work sessions range from 5 to 180 minutes, short breaks from 1 to 60 minutes, long breaks from 5 to 120 minutes, and rounds from 2 to 8. Long focus remains available above the preset cards. Choose Save to apply. Closing the panel discards changes. Timing or mode changes during a cycle require confirmation. Practice mode keeps its fixed demo durations. Reset to defaults prepares a draft and does not erase study records.
 
 The timer face, hidden buttons, collapsed navigation and session notification preference are local to this browser. Full screen applies only to the current visit. The clock remains clickable with navigation hidden. Browser notifications require permission and an open site. The two volume sliders apply to focus and break endings respectively. Existing installations initially use their previous sound level for both.
+
+## Backups and shortcuts
+
+Each time Fieldwork starts, it copies study.sqlite to the backups folder once per day, as backups/study-YYYY-MM-DD.sqlite. The newest seven copies are kept and older copies in that folder are removed. To restore a day, stop Fieldwork, keep a copy of the current study.sqlite, then copy the backup over study.sqlite. Backups stay on this computer and are excluded from Git.
+
+Press Space to start or pause the timer when no panel is open. The browser tab shows the time, the interval and a pause mark, so you can check the timer from another tab. Chimes stay silent until you have clicked somewhere on the page, because browsers block sound until then. The Test buttons in Timer settings report when sound is unavailable.
+
+## Focus Streak
+
+Open the streak from the 🔥 button on My profile, or select Current streak in Statistics. The page shows your current and best streak, this month's freeze and mending, and a year of history. Each day you finish a focus session adds a day. The other rules keep a streak going without adding days:
+
+- Freezes: one freeze a month covers a missed day automatically. An unused freeze does not carry over.
+- Mending: with no freeze left, two focus sessions the next day repair the gap, once a month. When yesterday can still be mended, the page says so.
+- Rest days: choose up to two weekdays to take off.
+- Away: add date ranges for holidays, illness or exams, up to 30 days at a time and 60 days a year.
+
+Turn off Freezes and mending under Protection to count only consecutive days. Study and practice keep separate streaks and settings. The rules live in streaks.py, and the page lives in static/streak.js and static/streak.css.
+
+## Task details
+
+Type in the Add a task bar and press Enter to add a task to To Do, or choose + for all the options. Select a task to see its details. The chips set priority, due date (Today, Tomorrow, Next week or a picked date), reminder (the task's study time), repeat, focus tag and estimate. Drag a subtask onto another to move it there, or use the up arrow. The subtask field stays ready for the next one after you add a subtask.
+
+Each task in the list shows its focus tag, time worked against its estimate, repeat, subtask count, next unfinished subtask and a thin progress line. A repeating task (Daily, Weekdays, Weekly or Monthly) creates its next copy when you complete it. The copy keeps the notes, priority, labels, tag and subtasks, with subtasks unchecked. Reopening the task removes the copy if no time has been credited to it. Starting a task with a focus tag sets the timer's tag.
+
+My profile compares today's focus with yesterday at the same time of day, offers a Year range, and groups sessions under day headings. Point at a row in Session mix to highlight its slice.
+
+## Smart To Do
+
+Open Tasks and choose To Do. Set a priority, optional deadline and estimated time. Focus next ranks overdue work first, then work due today, then other tasks. Within each group, higher priority comes first, then earlier deadlines, then older tasks. The default is Medium with no deadline. Search checks titles, notes and subtasks in the To Do list. Sorting changes the display order without changing the recommendation.
+
+Start Focus pins the task and starts a ready focus interval. Countdown mode subtracts already credited time from the estimate. Stopwatch mode still counts up. Reaching the estimate removes a task from recommendations. Mark it complete or increase the estimate to plan more time. A manually pinned task with no remaining estimate uses the regular preset for additional sessions.
+
+The Python planner builds a heap with heapq and pops the tasks in suggested order. Ranking takes O(n log n) time and O(n) space. Dictionaries associate task IDs with credited seconds. The browser keeps a stack of up to 20 recent completion and archive changes per tab. Undo checks the saved task version before reversing the most recent change. Refreshing clears the undo stack.

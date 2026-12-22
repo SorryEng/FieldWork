@@ -1,6 +1,7 @@
 """Small SQLite lists for tasks, daily habits and linked study credits."""
 from datetime import datetime, timedelta
 import organizer
+import streaks
 
 
 def prepare(db):
@@ -12,23 +13,18 @@ def prepare(db):
     db.execute("CREATE INDEX IF NOT EXISTS by_date ON sessions(mode, ended)")
 
 
-def calendar_history(db, mode, now):
-    """Group completed intervals by local date, skipping gaps for compact transfer."""
+def calendar_history(db, mode, now, rules=None):
+    """Group completed intervals by local date, skipping gaps for compact transfer.
+
+    The streak follows the Focus Streak rules in streaks.py (freezes, mending, rest days, away).
+    """
     query = """SELECT date(ended,'unixepoch','localtime'),SUM(seconds),COUNT(*)
                FROM sessions WHERE mode=? AND ended<=? GROUP BY 1 ORDER BY 1"""
-    history = {}
-    previous = None
-    streak = best = 0
     today = datetime.fromtimestamp(now).date()
-    for key, seconds, count in db.execute(query, (mode, now)):
-        date = datetime.fromisoformat(key).date()
-        streak = streak + 1 if previous and (date - previous).days == 1 else 1
-        best = max(best, streak)
-        previous = date
-        history[key] = [seconds, count]
-    if previous and (today - previous).days > 1:
-        streak = 0
-    return dict(today=today.isoformat(), history=history, streak=streak, best=best)
+    history = {key: [seconds, count] for key, seconds, count in db.execute(query, (mode, now))}
+    result = streaks.walk({k: v[1] for k, v in history.items()}, today,
+                          streaks.load(db, mode) if rules is None else rules)
+    return dict(today=today.isoformat(), history=history, streak=result["streak"], best=result["best"])
 
 
 def summary(db, mode, now):

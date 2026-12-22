@@ -73,7 +73,7 @@ function restoreDisplay() {
 restoreDisplay()
 
 function sessionAlert(data) {
-  if (pref('sessionAlerts')!=='on'||window.Notification?.permission!=='granted') return
+  if (!document.hidden||pref('sessionAlerts')!=='on'||window.Notification?.permission!=='granted') return
   const key='lastAlert.'+mode
   if(pref(key)===String(data.eventId))return
   storePref(key,String(data.eventId))
@@ -89,7 +89,7 @@ function volumeControl(id,title) {
   range.setAttribute('aria-label',title)
   const value=element('output','')
   value.htmlFor.add(id)
-  const preview=()=>{ if (+range.value) ring(+range.value) }
+  const preview=()=>{ if (+range.value) ring(+range.value,true) }
   const step=delta=>{
     range.value=Number(range.value)+delta
     range.oninput()

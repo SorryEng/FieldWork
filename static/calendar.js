@@ -39,7 +39,9 @@ function openCalendar() {
   previousHistory = null
   monthly = selected = null
   range = '1'
+  historyData = null
   calendar.showModal()
+  get('statsBody').scrollTop = 0
   update()
 }
 
@@ -59,12 +61,16 @@ function drawCalendar() {
   const byMonth = range === 'month'
   const first = byMonth ? monthly : offsetDate(today, 1 - Number(range))
   const last = byMonth ? offsetDate(monthStart(monthly, 1), -1) : today
-  // Keep five weeks of context for short ranges, starting on Monday.
-  const anchor = byMonth || range === '30' ? first : offsetDate(today, -28)
-  const start = offsetDate(anchor, -mondayIndex(anchor))
-  const end = offsetDate(last, 6 - mondayIndex(last))
+  const daily = range === '1'
+  const weekly = range === '7'
   const keys = []
-  for (let day = start; day <= end; day = offsetDate(day,1)) keys.push(day)
+  for (let day = first; day <= last; day = offsetDate(day,1)) keys.push(day)
+
+  // A rolling week starts on its own weekday. Longer grids align to Monday.
+  const weekdays = get('weekdays')
+  weekdays.hidden = get('dates').hidden = daily
+  weekdays.replaceChildren(...Array.from({length:7}, (_,i) =>
+    element('span',labelDate(offsetDate(first, i - (weekly ? 0 : mondayIndex(first))), {weekday:'short'}))))
 
   let total = 0, count = 0
   const peak = Math.max(1,...keys.map(key => history[key]?.[0] || 0))
@@ -77,14 +83,16 @@ function drawCalendar() {
       total += seconds
       count += sessions
     }
+    if (daily) continue
     const cell = element('button','')
+    if (key === first && !weekly) cell.style.gridColumnStart = mondayIndex(first) + 1
     cell.dataset.date = key
     cell.classList.toggle('inRange', included)
     if (key === today) cell.setAttribute('aria-current','date')
     const future = key > today
     cell.disabled = future
     const label = key === today ? 'Today' : labelDate(key,
-      key.endsWith('-01') || key === start ? {month:'short',day:'numeric'} : {day:'numeric'})
+      key.endsWith('-01') || key === first ? {month:'short',day:'numeric'} : {day:'numeric'})
     cell.setAttribute('aria-label', key + ', ' + (future ? 'future' : amount(seconds)))
     cell.append(element('span',label), element('b',future ? '—' : shortTime(seconds)))
     cell.style.setProperty('--fill', (seconds / peak * 100) + '%')
@@ -93,9 +101,15 @@ function drawCalendar() {
   }
   get('dates').replaceChildren(fragment)
   if (focused) get('dates').querySelector('[data-date="' + focused + '"]')?.focus({preventScroll:true})
+  const brief = key => labelDate(key,{month:'short',day:'numeric'})
+  const period = daily ? labelDate(today,{weekday:'long',month:'short',day:'numeric',year:'numeric'}) :
+    byMonth ? labelDate(first,{month:'long',year:'numeric'}) :
+    brief(first)+' – '+brief(last)+', '+last.slice(0,4)
   get('periodTime').textContent = amount(total)
-  get('periodLabel').textContent = byMonth ? 'in ' + labelDate(first,{month:'long'}) :
-    range === '1' ? 'today' : 'in ' + range + ' days'
+  get('periodLabel').textContent = 'Focus time · '+period
+  get('streakNote').textContent = !history[today] && streak
+    ? 'Your streak runs through yesterday. Finish a focus session today to keep it going.'
+    : 'Streaks count days with a completed focus session. Freezes, mending, rest days and away days keep them going. Select Current streak for details.'
   get('months').hidden = !byMonth
   get('monthName').textContent = labelDate(first, {month:'short', year:'numeric'})
   get('later').disabled = monthly >= monthStart(today)
@@ -108,15 +122,18 @@ function drawCalendar() {
     tab.setAttribute('aria-pressed', tab.dataset.range === range)
     if (tab.dataset.range === range) tab.parentNode.style.setProperty('--index',i)
   })
-  describeDay(selected && keys.includes(selected) ? selected : last < today ? last : today)
+  if (daily) {
+    get('detail').textContent = count
+      ? 'Average session · '+amount(Math.round(total / count))
+      : 'No completed sessions today. Focus time is added when a session ends successfully.'
+  } else {
+    describeDay(selected && keys.includes(selected) ? selected : last < today ? last : today)
+  }
   if (!reduced.matches) get('dates').animate([
     {opacity:0.55,transform:'translateY(5px)'}, {opacity:1,transform:'none'}
   ], {duration:220,easing:'ease-out'})
 }
 
-for (const weekday of ['Mon','Tue','Wed','Thu','Fri','Sat','Sun']) {
-  get('weekdays').append(element('span',weekday))
-}
 document.querySelectorAll('[data-range]').forEach(button => {
   button.onclick = () => {
     if (!historyData || range === button.dataset.range) return
@@ -132,6 +149,8 @@ for (const id of ['earlier','later']) {
     drawCalendar()
   }
 }
+
+get('streakOpen').onclick = () => typeof openStreak === 'function' ? openStreak() : notify('Restart Fieldwork to open the streak page.')
 
 // Give short clicks and keyboard activations the same release feedback as taps.
 document.addEventListener('click', event => {

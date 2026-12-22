@@ -79,11 +79,16 @@ dialog h2{letter-spacing:-.03em;font-size:23px}
 .periods button{min-height:43px}
 .periods button[aria-pressed=true],.tabs .method button[aria-pressed=true]{color:#211929}
 .periods button:hover:not([aria-pressed=true]),.tabs .method button:hover:not([aria-pressed=true]){color:white;background:#ffffff0c}
-#calendar{width:min(770px,94vw);padding:24px 30px;max-height:95dvh}
-#calendar .row{margin-bottom:18px}
+#calendar{width:min(770px,94vw);padding:0;max-height:94dvh;overflow:hidden;--gutter:clamp(14px,3vw,26px)}
+#calendar[open]{display:flex;flex-direction:column}
+#calendar .row{flex:none;margin:0;padding:14px var(--gutter);border-bottom:1px solid var(--line)}
+#calendar .row h2{margin:0}
+#calendar .row button{width:40px;height:40px;padding:0;font-size:23px}
+#statsBody{padding:18px var(--gutter) 22px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+#calendar [hidden]{display:none!important}
 .headline,.headline>div,#months,.streaks{display:flex;align-items:center;gap:12px}
 .headline{justify-content:space-between;flex-wrap:wrap;margin:17px 0}
-.headline>div:first-child{align-items:baseline}
+.headline>div:first-child{align-items:flex-start;flex-direction:column;gap:5px}
 #periodTime{font-size:clamp(28px,3vw,41px);letter-spacing:-.04em;font-variant-numeric:tabular-nums;margin:0}
 #periodLabel,#detail,.streaks,#weekdays{color:var(--muted);font-size:14px}
 #months button{padding:0;width:36px;height:36px;font-size:22px}
@@ -92,7 +97,7 @@ dialog h2{letter-spacing:-.03em;font-size:23px}
 #weekdays{font-size:13px;text-align:center;margin:0 0 10px}
 #dates button{
   display:flex;flex-direction:column;justify-content:space-between;text-align:left;
-  min-height:clamp(55px,8.2vh,82px);min-width:0;padding:8px 10px;border:1px solid transparent;
+  min-height:clamp(54px,7.4vh,75px);min-width:0;padding:6px 7px;border:1px solid transparent;
   border-radius:13px;background:#ffffff08;color:#aca6bc;font-size:13px;font-weight:500;
 }
 #dates b{color:#ebe8f3;font-size:17px;font-weight:600;margin:3px 0 6px}
@@ -105,12 +110,19 @@ dialog h2{letter-spacing:-.03em;font-size:23px}
   content:"";width:100%;height:3px;border-radius:4px;
   background:linear-gradient(90deg,var(--gold) var(--fill),#ffffff10 var(--fill))
 }
-#detail{display:block;margin:15px 0;min-height:18px}
+#detail{display:block;margin:14px 0;line-height:1.5}
+#streakNote{margin:14px 0 0;font-size:13px;line-height:1.5;color:var(--muted)}
+#calendar .streaks{align-items:stretch;gap:8px}
 .streaks{border-top:1px solid var(--line);padding-top:17px;align-items:start}
-.streaks>div{flex:1}
+.streaks>div{flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:7px;padding:14px;background:#ffffff09;border-radius:13px}
 .streaks b{color:#fff;font-size:20px}
 @media(max-width:590px){
-  #calendar{padding:16px 12px;width:97vw;max-width:97vw}
+  #calendar{width:97vw;max-width:97vw;--gutter:10px}
+  #calendar .row{padding:9px 14px}
+  #calendar .streaks{gap:5px}
+  .streaks>div{padding:10px 7px}
+  #periodLabel,#streakNote{font-size:12px}
+  #statsBody{padding-block:12px}
   .periods button{font-size:13px}
   #weekdays,#dates{gap:3px}
   #weekdays{font-size:11px}
@@ -143,7 +155,7 @@ dialog h2{letter-spacing:-.03em;font-size:23px}
     #drawer[open]{opacity:0;transform:translateX(-100%)}
     dialog[open]::backdrop{opacity:0}
   }
-  #toast:not(:empty),#entries article{animation:arrive .23s var(--ease)}
+  #entries article{animation:arrive .23s var(--ease)}
   #quick button svg,#friend svg,nav button svg{transition:transform .2s var(--ease)}
   #quick button:hover svg{transform:translateY(-2px)}
   #drawer button:hover svg{transform:translateX(3px)}
@@ -152,3 +164,6 @@ dialog h2{letter-spacing:-.03em;font-size:23px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 
+.streaks>.streakLink{flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:7px;padding:14px;background:#ffffff09;border-radius:13px;color:var(--muted);font-size:14px;text-align:left;border:1px solid transparent}
+.streaks>.streakLink:hover{border-color:#f2c77d55;background:#f2c77d0f}
+.streaks>.streakLink b:after{content:'  ›';color:var(--gold)}

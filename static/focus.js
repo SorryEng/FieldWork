@@ -90,12 +90,13 @@ function showPicker(kind) {
     const chosen=current[kind]===item.id
     const option=button('',async()=>{
       hidePicker()
+      if (!tags && !await confirmPin(kind)) return
       const ok=tags?await update('tag',{tag:item.id}):await update('item',{kind,operation:'pin',id:chosen?'':item.id})
       if (!ok) notify('The timer changed. Please try again.')
       triggers[kind].focus()
     })
     option.setAttribute('aria-pressed',String(chosen))
-    option.append(tags?tagIcon(item.id):plannerIcon(kind+'Page'),element('span',item.title))
+    option.append(tags?tagIcon(item.id):kind==='task'?prioritySign(item):plannerIcon(kind+'Page'),element('span',kind==='task'?item.title+' · '+(item.remaining?amount(item.remaining)+' left':'Estimate reached'):item.title))
     if(chosen) option.append(plannerIcon('completed'))
     picker.append(option)
   }
@@ -148,7 +149,7 @@ function refreshFocus(data,changed) {
   }
   const label=get('toggle').textContent
   get('toggle').setAttribute('aria-label',label)
-  get('toggle').title=label
+  get('toggle').title=label+' (Space)'
   const symbol=plannerIcon(data.status==='Running'?'pause':data.status==='Complete'?'restart':'play')
   if(data.status==='Complete')symbol.dataset.restart=''
   get('toggle').append(symbol)
@@ -157,9 +158,16 @@ function refreshFocus(data,changed) {
   phases.forEach(node=>node.setAttribute('aria-pressed',String(node.textContent===data.phase&&data.status!=='Complete')))
   triggers.tag.replaceChildren(tagIcon(data.tag),data.tag)
   for(const kind of ['task','habit']){
-    const item=data.items.find(i=>i.id===data[kind])
+    const assignment=kind==='task'?data.focusTask:data.focusHabit
+    const item=data.items.find(i=>i.id===(assignment??data[kind]))
     triggers[kind].replaceChildren(item?plannerIcon(kind+'Page'):'＋',element('span',item?.title||'Add '+kind))
     triggers[kind].title=item?'Change or unpin '+item.title:'Add '+kind
+    if (assignment!=null && assignment!==data[kind]) {
+      const next=data.items.find(i=>i.id===data[kind])?.title||'No '+kind
+      const now=item?.title||'No '+kind
+      triggers[kind].querySelector('span').textContent=now+' → '+next
+      triggers[kind].title='Now: '+now+'. Next: '+next
+    }
   }
 }
 

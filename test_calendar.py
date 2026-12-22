@@ -17,8 +17,8 @@ class CalendarTests(unittest.TestCase):
         ended = datetime.fromisoformat(date + "T12:00").timestamp()
         self.db.execute("INSERT INTO sessions VALUES(?,?,?)", (mode, ended, seconds))
 
-    def report(self):
-        return calendar_history(self.db, "study", self.now)
+    def report(self, rules=None):
+        return calendar_history(self.db, "study", self.now, rules)
 
     def test_empty_and_isolated(self):
         self.add("2026-01-02", "practice", 10)
@@ -35,7 +35,8 @@ class CalendarTests(unittest.TestCase):
     def test_missing_day_breaks_streak_but_today_can_still_qualify(self):
         for date in ["2025-12-28", "2025-12-29", "2025-12-30"]:
             self.add(date)
-        self.assertEqual(self.report()["streak"], 0)
+        plain = dict(protect=False, restDays=[], away=[])  # Freezes off: the original rule.
+        self.assertEqual(self.report(plain)["streak"], 0)
         self.add("2026-01-01")
-        result = self.report()
+        result = self.report(plain)
         self.assertEqual((result["streak"], result["best"]), (1, 3))

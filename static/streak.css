@@ -1,0 +1,66 @@
+/* Focus Streak page. Colours follow the dashboard: dark cards, gold for focus. */
+#streakPage{background:#101016;padding:clamp(14px,2vw,30px);max-height:95dvh;width:min(980px,96vw);scrollbar-width:thin}
+#streakPage>.row{display:flex;align-items:center;gap:10px}
+#streakPage>.row h2{font-size:clamp(24px,2.4vw,34px);margin-right:auto}
+#streakPage>.row button{padding:0;width:38px;height:38px;font-size:20px}
+#streakBody{display:grid;gap:14px;margin-top:14px}
+#streakBody>h3{margin:12px 4px 0;font-size:16px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+#streakBody>p{margin:-8px 4px 0;color:var(--muted);font-size:14px}
+.streakCard,.streakOption{background:#1d1d25;border-radius:18px;padding:20px;min-width:0}
+.streakCard>p{margin:6px 0 16px;color:var(--muted)}
+.streakCard.atRisk>p{color:#ffcf8a}
+.streakBig{display:flex;align-items:baseline;gap:10px}
+.streakBig span{font-size:30px}
+.streakBig b{font-size:clamp(44px,6vw,64px);line-height:1;color:var(--gold)}
+.streakBig small,.streakCard small,.streakOption small{color:var(--muted);font-size:14px}
+.streakStats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;border-top:1px solid #ffffff15;padding-top:14px}
+.streakStat{display:grid;gap:3px}
+.streakStat b{font-size:18px}
+.cardTitle{display:grid;gap:3px;margin-bottom:14px}
+.cardTitle h3{margin:0;font-size:19px}
+.streakScroll{overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}
+.streakGrid,.streakMonths{display:grid;grid-template-columns:repeat(53,14px);gap:3px;width:max-content}
+.streakWeek{display:grid;grid-template-rows:repeat(7,14px);gap:3px}
+.streakGrid i,.streakLegend i{display:block;width:14px;height:14px;border-radius:4px;background:#ffffff10}
+.streakMonths span{font-size:11px;color:var(--muted);white-space:nowrap;height:14px}
+[data-status=focused]{background:#e8796c!important}
+[data-status=freeze]{background:#6f9ff0!important}
+[data-status=mended]{background:#61d1a3!important}
+[data-status=rest],[data-status=away]{background:#a491ec!important}
+[data-status=away]{background:repeating-linear-gradient(45deg,#a491ec 0 3px,#7a6cbf 3px 6px)!important}
+[data-status=missed]{outline:1px solid #ff8a7a88;outline-offset:-1px}
+.streakGrid [data-status=future]{opacity:.35}
+.streakGrid i.today{outline:2px solid var(--gold);outline-offset:1px}
+.streakLegend{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:12px}
+.legendItem{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+.streakOption{display:grid;gap:14px}
+.optionText{display:grid;gap:4px}
+.optionText strong{font-size:17px}
+.restRow{display:flex;flex-wrap:wrap;gap:6px}
+.restRow button{min-width:54px;padding:9px 10px;background:#ffffff0c;font-size:14px}
+.restRow [aria-pressed=true]{background:#a491ec;color:#17131f}
+.awayList{display:grid;gap:6px}
+.awayItem{display:flex;align-items:center;gap:12px;padding:10px 12px;background:#ffffff08;border-radius:12px}
+.awayItem span{font-weight:600}
+.awayItem button{margin-left:auto;padding:6px 12px;font-size:13px;background:#ffffff10}
+.awayForm{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.awayForm input{width:auto;flex:1 1 140px;padding:9px 10px;border:1px solid #ffffff15;border-radius:10px;background:#32313e;color:#fff}
+.awayForm span{color:var(--muted)}
+.toggleRow{display:flex;align-items:center;gap:16px;cursor:pointer}
+.toggleRow .optionText{flex:1}
+.toggleRow input{appearance:none;flex:none;width:48px;height:28px;background:#494957;border-radius:20px;padding:4px;cursor:pointer}
+.toggleRow input:before{content:'';display:block;border-radius:50%;width:20px;height:20px;background:white;transition:transform .15s}
+.toggleRow input:checked{background:var(--gold)}
+.toggleRow input:checked:before{transform:translateX(20px);background:#28212f}
+#streakMessage:not(:empty){display:block;position:sticky;bottom:0;margin-top:14px;padding:12px;background:#342e48;border-radius:14px}
+#streakAbout{background:#16161d;width:min(520px,94vw);max-height:90dvh;padding:22px}
+#streakAbout .row{display:flex;align-items:center;justify-content:space-between}
+#streakAbout h3{margin:18px 0 4px;font-size:16px}
+#streakAbout p{margin:0;color:var(--muted);line-height:1.5}
+.streakLink{cursor:pointer}
+@media(max-width:600px){
+  .streakStats{grid-template-columns:1fr 1fr}
+  .streakGrid,.streakMonths{grid-template-columns:repeat(53,11px);gap:2px}
+  .streakWeek{grid-template-rows:repeat(7,11px);gap:2px}
+  .streakGrid i{width:11px;height:11px;border-radius:3px}
+}

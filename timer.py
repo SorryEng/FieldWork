@@ -57,10 +57,16 @@ class Timer:
     tag: str = "Other"
     pauses: int = 0
     interval_start: float | None = None
+    focus_length: int | None = None
+    # None marks an older clock with no saved assignment. Empty strings mean unassigned.
+    focus_task: str | None = None
+    focus_habit: str | None = None
 
     def __post_init__(self):
         # Older databases used the same slider for both end sounds.
         self.settings.setdefault("breakVolume", self.settings["volume"])
+        if self.phase == FOCUS and self.status in ("Running", "Paused") and self.focus_task is None:
+            self.focus_task, self.focus_habit = self.task, self.habit
 
     def durations(self, practice):
         if practice:
@@ -108,7 +114,7 @@ class Timer:
         length = durations[self.phase]
         focus = self.phase == FOCUS
         watch = focus and self.settings["watch"]
-        practice = durations == PRACTICE
+        practice = durations[SHORT] == PRACTICE[SHORT]
         limit = (60 if practice else 10800) if watch else length
         expired = self.status == "Running" and active >= limit
         finish = (action == "finish" and watch and self.status in ("Running", "Paused")
